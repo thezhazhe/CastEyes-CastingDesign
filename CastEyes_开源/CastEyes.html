@@ -1,0 +1,893 @@
+<!--
+  CastEyes 铸造工艺设计工具 | CastEyes Foundry Casting Process Design Tool
+  作者 Author：感谢每一天的生活  |  Copyright (c) 2026
+  公开源码，须署名、禁止商用牟利，详见 LICENSE（Attribution + Non-Commercial）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CastEyes 铸造工艺设计</title>
+<!-- 字体用系统栈（雅黑/苹方/Noto），避免离线/网络慢时 Google Fonts 阻塞首屏 -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0B1120;color:#E2E8F0;overflow:hidden;height:100vh;display:flex;flex-direction:column;font-size:15px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"tnum"}
+:root{--p:#3B82F6;--s:#34D399;--d:#FB7185;--bg:#0B1120;--bg2:#0F1629;--bg3:#151D35;--t:#E2E8F0;--ts:#94A3B8;--tm:#64748B;--b:rgba(148,163,184,0.12);--r:10px}
+.hd{height:52px;background:linear-gradient(135deg,#101A33,#0F1629);border-bottom:1px solid rgba(59,130,246,0.2);display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0;box-shadow:0 1px 10px rgba(0,0,0,0.3)}
+.hd h1{font-size:1.05rem;font-weight:700;background:linear-gradient(90deg,#E2E8F0,#60A5FA,#34D399);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;transition:background .3s}
+.tl{height:40px;background:var(--bg2);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 10px;gap:4px;flex-shrink:0}
+.tbb{background:transparent;border:1px solid transparent;color:var(--ts);cursor:pointer;padding:3px 10px;font-size:.7rem;border-radius:6px;font-family:inherit;white-space:nowrap;transition:all .18s}
+.tbb:hover{background:var(--bg3);color:var(--t)}.tbb.pri{background:linear-gradient(135deg,#2563EB,#3B82F6);color:#fff;padding:3px 14px;font-weight:600;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.tbb.pri:hover{box-shadow:0 3px 12px rgba(37,99,235,.45);transform:translateY(-1px)}
+.tbb.act{background:var(--bg3);border-color:var(--p);color:var(--t)}
+.sp{width:1px;height:18px;background:var(--b);margin:0 4px}
+.mn{flex:1;display:flex;overflow:hidden}
+.sb{width:430px;min-width:430px;background:var(--bg2);border-right:1px solid var(--b);display:flex;flex-direction:column;overflow:hidden}
+.sts{display:flex;border-bottom:1px solid var(--b);flex-shrink:0}
+.st{flex:1;padding:9px 4px;text-align:center;font-size:.7rem;font-weight:600;cursor:pointer;color:var(--tm);border-bottom:2px solid transparent;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit;position:relative}
+.st:hover{color:var(--ts);background:rgba(148,163,184,0.05)}
+.st.act{color:var(--s);border-bottom-color:var(--s);background:rgba(52,211,153,0.06)}
+.ss{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px}
+.cd{background:linear-gradient(180deg,rgba(21,29,53,0.9),rgba(15,22,41,0.9));border-radius:var(--r);padding:11px 12px;margin-bottom:8px;border:1px solid var(--b);transition:border-color .2s}
+.cd:hover{border-color:rgba(59,130,246,0.25)}
+.ct{font-size:.72rem;font-weight:600;color:var(--ts);margin-bottom:7px;display:flex;align-items:center;gap:6px;letter-spacing:.02em;flex-wrap:wrap}
+.rw{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;row-gap:0;padding:2px 5px;font-size:.7rem;line-height:1.6}.rw .l{color:var(--ts);min-width:0}.rw .r{color:var(--t);font-weight:500;text-align:right;min-width:0}
+.rrw{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;row-gap:2px;font-size:.65rem;padding:2.5px 0}.rrw .l{color:var(--ts);min-width:0}.rrw .r{color:var(--t);font-weight:500;text-align:right;min-width:0;word-break:break-word}
+.hs-xy{max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1}
+.sl{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:rgba(148,163,184,0.2);outline:none;margin:6px 0}
+.sl::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--p);cursor:pointer;border:2px solid #1a2744}
+.btn{width:100%;padding:7px 10px;font-size:.75rem;font-weight:600;font-family:inherit;border:none;border-radius:5px;cursor:pointer;background:linear-gradient(135deg,#2563EB,#3B82F6);color:#fff;transition:opacity .2s}
+.btn:disabled{opacity:.3;cursor:default}.btn:not(:disabled):hover{opacity:.9}
+.vw{flex:1;position:relative;overflow:hidden;background:#080C18}
+.vw canvas{display:block;width:100%!important;height:100%!important}
+.ol{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;transition:opacity .4s}
+.ol.hidden{opacity:0}.ol .ic{font-size:2.5rem;margin-bottom:8px;opacity:.3}.ol .tx{color:var(--tm);font-size:.82rem}
+.pr{display:none;position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:rgba(11,17,32,0.9);padding:6px 14px;border-radius:6px;font-size:.7rem;color:var(--ts);align-items:center;gap:10px;white-space:nowrap}
+.pr.act{display:flex}.pr .pb{width:180px;height:4px;background:rgba(148,163,184,0.2);border-radius:2px}.pr .pf{height:100%;width:0%;border-radius:2px;background:linear-gradient(90deg,var(--p),var(--s));transition:width .15s}
+.tt{display:none;position:fixed;bottom:50px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.95);color:#fff;padding:6px 16px;border-radius:var(--r);font-size:.72rem;z-index:400;border:1px solid var(--b);pointer-events:none}
+.rp{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.page{display:none}.page.act{display:block}
+.f{margin-bottom:7px}.fl{font-size:.68rem;color:var(--ts);margin-bottom:2px;font-weight:500}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fg .f{margin-bottom:0;min-width:0}
+.fr{display:flex;gap:4px;align-items:center;min-width:0}
+.fr input,.fr select{flex:1;min-width:0;max-width:100%;padding:6px 9px;font-size:.76rem;border:1.5px solid var(--b);border-radius:5px;background:var(--bg);color:var(--t);font-family:inherit;transition:border-color .15s,box-shadow .15s}
+.fr select{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.fl{overflow-wrap:break-word;word-break:break-word}
+.fr input:focus,.fr select:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 2px rgba(59,130,246,.15)}
+.fu{font-size:.58rem;color:var(--tm);white-space:nowrap;flex-shrink:0}
+.ab{font-size:.55rem;background:rgba(52,211,153,0.12);color:var(--s);padding:0 5px;border-radius:3px;font-weight:400;margin-left:4px}
+.hs-it{display:flex;align-items:center;gap:5px;padding:3px 5px;margin:2px 0;border-radius:4px;cursor:pointer;font-size:.65rem;transition:background .1s;border:1px solid transparent}
+.hs-it:hover{background:rgba(148,163,184,0.08)}.hs-it.act{background:rgba(59,130,246,0.12);border-color:var(--p)}
+.hs-d{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.res{border-radius:6px;padding:10px;margin:6px 0;background:linear-gradient(135deg,rgba(59,130,246,0.08),rgba(59,130,246,0.03));border:1px solid rgba(59,130,246,0.15)}
+.res h4{font-size:.72rem;color:#60A5FA;margin-bottom:5px;font-weight:600;letter-spacing:.02em}
+.ok{color:var(--s)!important}.bad{color:var(--d)!important}
+.sec{font-size:.68rem;font-weight:600;color:#60A5FA;margin:8px 0 4px;padding-top:6px;border-top:1px solid var(--b)}
+.ref{font-size:.55rem;color:var(--tm);padding:2px;margin-top:4px;line-height:1.4}
+.sect{font-size:.72rem;font-weight:700;color:var(--ts);margin:12px 0 5px;display:flex;align-items:center;gap:6px}
+.sect::before{content:'';width:3px;height:14px;background:linear-gradient(180deg,var(--p),var(--s));border-radius:2px}
+/* 报告模态框 */
+.md{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:600;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
+.md.act{display:flex}
+.qr{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:700;align-items:center;justify-content:center;cursor:zoom-out}
+.qr.act{display:flex}
+.qr img{max-width:86vw;max-height:86vh;border-radius:12px;border:1px solid var(--b);box-shadow:0 20px 60px rgba(0,0,0,.6);cursor:zoom-out}
+.qr-x{position:absolute;top:10px;right:18px;color:#fff;font-size:2rem;cursor:pointer;line-height:1;opacity:.8}
+.qr-x:hover{opacity:1}
+.md-c{background:var(--bg2);border:1px solid var(--b);border-radius:12px;width:100%;max-width:560px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.md-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#60A5FA;margin-bottom:10px;font-size:.85rem}
+.md-h button{background:none;border:none;color:var(--tm);font-size:1.3rem;cursor:pointer;line-height:1;padding:0 6px}
+.md-h button:hover{color:#fff}
+.md-b{max-height:62vh;overflow-y:auto;font-size:.78rem;color:var(--t);line-height:1.5}
+.md-b table{width:100%;border-collapse:collapse;margin:4px 0 12px}
+.md-b th,.md-b td{border:1px solid var(--b);padding:4px 9px;text-align:left;font-size:.72rem}
+.md-b th{background:var(--bg3);color:var(--ts);font-weight:600}
+.md-b h3{color:#60A5FA;font-size:.78rem;margin:12px 0 4px;padding-left:8px;border-left:3px solid var(--p)}
+.md-b .rc-t{color:#60A5FA;font-size:1rem;font-weight:700;text-align:center;margin:6px 0 2px}
+.md-b .rc-d{text-align:center;color:var(--tm);font-size:.62rem;margin-bottom:8px}
+.md-b .rc-s{font-size:.65rem;color:var(--ts);margin-top:6px;padding:8px;background:rgba(59,130,246,.06);border-radius:6px;border:1px solid rgba(59,130,246,.15)}
+</style>
+</head>
+<body>
+<div class="hd">
+  <h1>CastEyes 铸造工艺设计</h1>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+    <span style="font-size:.6rem;color:var(--tm)">v2 · 一体版</span>
+    <button class="tbb" onclick="window.openHelp()" title="使用说明：启动方法、参数含义、常见现象、准确性验证">❓ 帮助</button>
+    <span class="dot" id="stD"></span>
+  </div>
+</div>
+<div class="tl">
+  <button class="tbb pri" onclick="document.getElementById('fi').click()">📂 STL</button>
+  <input id="fi" type="file" accept=".stl" style="display:none">
+  <button class="tbb" onclick="clr()">🗑️</button>
+  <button class="tbb" onclick="expP()" title="导出当前整套工艺参数（冒口+浇注+材质）为方案文件，可发给同事/换电脑恢复">💾 存方案</button>
+  <button class="tbb" onclick="impP()" title="从方案文件(.json)载入整套参数，一键恢复">📂 载方案</button>
+  <input id="pf" type="file" accept=".json,.plan" style="display:none">
+  <span class="sp"></span>
+  <button class="tbb" id="fitB">🔍 适应</button>
+  <button class="tbb" id="anB">🔥 分析</button>
+  <button class="tbb" id="tgB">👁️ 热节</button>
+</div>
+<div class="mn">
+  <div class="sb">
+    <div class="sts">
+      <button class="st act" data-p="an">🔥 热节分析</button>
+      <button class="st" data-p="rs">🏗️ 冒口设计</button>
+      <button class="st" data-p="cs">🔧 浇注设计</button>
+      <button class="st" data-p="sp">❤️ 支持</button>
+    </div>
+    <div class="ss">
+      <!-- ===== 热节分析 ===== -->
+      <div class="page act" id="p-an">
+        <div class="cd"><div class="ct">📋 模型数据</div><div id="mInfo"><div style="text-align:center;color:var(--tm);padding:12px;font-size:.72rem">导入 STL 自动计算</div></div></div>
+        <div class="cd">
+          <div class="ct">⚙️ 分析参数</div>
+          <div style="display:flex;justify-content:space-between;font-size:.6rem;color:var(--tm)"><span>分辨率 <span title="网格越细结果越准但越慢。规则件48够用；薄壁/复杂件建议调高到64或72">？</span></span><span id="resD">48³</span></div>
+          <input type="range" class="sl" id="resS" min="24" max="80" value="48" step="8" title="网格分辨率，越高越精细越慢。48³适合大多数件，薄壁复杂件用64/72">
+          <button class="btn" id="goB">🔥 开始分析</button>
+          <div style="font-size:.58rem;color:var(--tm);margin-top:5px;line-height:1.5">分析后自动算：模数 Mc、壁厚、热节位置。<br>提示：分析需要几秒，期间请勿切换操作。</div>
+        </div>
+        <div class="cd" id="hsCd" style="display:none">
+          <div class="ct">🔴 热节</div>
+          <div id="hsL"></div>
+          <div style="margin-top:4px;font-size:.55rem;color:var(--tm)">Mc = 热节圆直径/2（内切圆法），供冒口设计</div>
+        </div>
+      </div>
+      <!-- ===== 冒口设计 ===== -->
+      <div class="page" id="p-rs">
+        <div class="cd"><div class="ct">🏗️ 冒口设计</div><div id="rsC"><div style="text-align:center;color:var(--tm);padding:20px;font-size:.72rem">导入 STL 自动计算，或手动输入参数</div></div></div>
+      </div>
+      <!-- ===== 浇注设计 ===== -->
+      <div class="page" id="p-cs">
+        <div class="cd"><div class="ct">🔧 浇注系统</div><div id="csC"><div style="text-align:center;color:var(--tm);padding:20px;font-size:.72rem">导入 STL 自动填数，或手动输入参数</div></div></div>
+      </div>
+      <!-- ===== 支持作者 ===== -->
+      <div class="page" id="p-sp">
+        <div class="cd">
+          <div class="ct">❤️ 支持作者</div>
+          <div style="text-align:center;padding:8px 0">
+            <div style="font-size:1.5rem">❤️</div>
+            <div style="font-weight:600;font-size:.8rem;margin:4px 0">制作不易，感谢支持</div>
+            <div style="font-size:.65rem;color:var(--tm);line-height:1.7;margin-bottom:10px">如果这个工具对你有帮助，可以请作者喝杯咖啡 ☕<br>你的支持是持续改进的动力 🙏<br><br>问题反馈：<a href="mailto:320451242@QQ.COM" style="color:var(--p);text-decoration:none;font-weight:600">320451242@QQ.COM</a></div>
+            <img src="alipay_qr.png" style="width:170px;height:170px;object-fit:cover;border-radius:10px;border:1px solid var(--b);cursor:pointer" onclick="window.openQR()" title="点击放大收款码">
+            <div style="font-size:.55rem;color:var(--tm);margin-top:6px">👆 点击放大收款码</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="rp" id="rp">
+    <div class="vw" id="vw3d">
+      <div class="ol" id="ol"><div class="ic">🏗️</div><div class="tx">导入 STL 开始分析</div></div>
+      <div class="pr" id="pr"><span id="prT">...</span><div class="pb"><div class="pf" id="prF"></div></div></div>
+    </div>
+  </div>
+</div>
+<div class="tt" id="tt"></div>
+<div class="md" id="mdBox">
+  <div class="md-c">
+    <div class="md-h"><span id="mdTitle">📄 计算报告</span><button onclick="window.closeMd()">×</button></div>
+    <div class="md-b" id="mdBody"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn" style="flex:1" onclick="window.printMd()">🖨️ 打印</button>
+      <button class="btn" style="flex:1" onclick="window.copyMd()">📋 复制</button>
+    </div>
+  </div>
+</div>
+<div class="qr" id="qrBox" onclick="window.closeQR()" title="点击关闭">
+  <img id="qrImg" src="alipay_qr.png" alt="收款码">
+  <div class="qr-x">×</div>
+</div>
+
+<script>
+// 3D 引擎加载失败检测（直接双击 HTML / 服务器未启动时友好提示）
+window.__modFail=1;
+setTimeout(function(){if(window.__modFail){var o=document.getElementById('ol');if(o)o.innerHTML='<div class="ic">⚠️</div><div class="tx">3D 引擎加载失败<br>请双击 serve.cmd 启动，勿直接双击 HTML</div>'}},2500);
+</script>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/","three-mesh-bvh":"./vendor/mesh-bvh.module.js"}}</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { MeshBVH } from 'three-mesh-bvh';
+
+window.__modFail=0; // 引擎加载成功，清除失败标志
+// 恢复上次关闭前保存的参数（localStorage）
+try{const _r=localStorage.getItem('ce_rs');if(_r)window._rsParams=JSON.parse(_r);const _c=localStorage.getItem('ce_cs');if(_c)window._csParams=JSON.parse(_c);const _m=localStorage.getItem('ce_mat');if(_m)window._mat=_m;}catch(e){}
+
+// ============ 材质/常量 ============
+const MATS={灰铁:{rho:7.0,shrink:0.02,neckK:0.75},球铁:{rho:6.9,shrink:0.03,neckK:1.0},铸钢:{rho:7.8,shrink:0.045,neckK:1.1},铝合金:{rho:2.6,shrink:0.045,neckK:1.0},铜合金:{rho:8.4,shrink:0.045,neckK:1.0}};
+const SHAPES={
+  cyl:{name:"圆柱形",M:(D,H)=>D*H/(2*D+4*H),V:(D,H)=>Math.PI*D*D/4*H,DM:(Mr,hd)=>Mr*(2+4*hd)/hd,eff:0.14},
+  sphere_head:{name:"球顶圆柱",M:(D,H)=>{const r=D/2,Hc=H-r;if(Hc<=0)return D/6;return(2/3*Math.PI*r*r*r+Math.PI*r*r*Hc)/(2*Math.PI*r*r+2*Math.PI*r*Hc+Math.PI*r*r)},V:(D,H)=>{const r=D/2,Hc=H-r;return Hc>0?2/3*Math.PI*r*r*r+Math.PI*r*r*Hc:2/3*Math.PI*r*r*r},DM:(Mr,hd)=>{let D=Mr*(2+4*hd)/hd/0.92;for(let i=0;i<20;i++)D*=Mr/SHAPES.sphere_head.M(D,D*hd);return D},eff:0.25},
+  sphere:{name:"球形",M:D=>D/6,V:D=>4/3*Math.PI*(D/2)**3,DM:Mr=>Mr*6,eff:0.20},
+  square:{name:"正方柱",M:(a,H)=>a*H/(2*a+4*H),V:(a,H)=>a*a*H,DM:(Mr,hd)=>Mr*(2+4*hd)/hd,eff:0.14},
+};
+const CMATS={"灰铁(HT)":{rho:7.0,fc:1.00,ymin:65,ymax:85,ysug:75},"球铁(QT)":{rho:6.9,fc:0.85,ymin:55,ymax:75,ysug:65},"铸钢(ZG)":{rho:7.5,fc:0.80,ymin:50,ymax:65,ysug:58},"铝合金(Al)":{rho:2.6,fc:1.20,ymin:70,ymax:90,ysug:80},"铜合金(Cu)":{rho:8.4,fc:0.90,ymin:55,ymax:70,ysug:62}};
+const GR={"封闭式 保守型(灰铁)":{type:"封闭",note:"灰铁保守",r:[1.0,1.5,0.8]},"封闭式 常用型":{type:"封闭",note:"常用",r:[1.0,2.0,0.85]},"封闭式 大件型":{type:"封闭",note:"大件",r:[1.0,2.5,0.9]},"开放式 标准型":{type:"开放",note:"标准",r:[1.0,2.0,2.0]},"开放式 宽大型":{type:"开放",note:"宽大",r:[1.0,2.5,2.5]},"开放式 铝合金属":{type:"开放",note:"铝合金",r:[1.0,3.0,3.0]}};
+
+// ============ 材质全局联动（冒口↔浇注）+ 各页参数保持 ============
+const MATLINK={灰铁:'灰铁',球铁:'球铁',铸钢:'铸钢',铝合金:'铝合金',铜合金:'铜合金'}; // 冒口值→统一key
+const CMATLINK={'灰铁(HT)':'灰铁','球铁(QT)':'球铁','铸钢(ZG)':'铸钢','铝合金(Al)':'铝合金','铜合金(Cu)':'铜合金'}; // 浇注值→统一key
+const CMATLINKREV={灰铁:'灰铁(HT)',球铁:'球铁(QT)',铸钢:'铸钢(ZG)',铝合金:'铝合金(Al)',铜合金:'铜合金(Cu)'}; // 统一key→浇注值
+// 保存冒口页/浇注页参数（切换 tab 后保持）
+function saveRs(){const g=$;window._rsParams={rmat:g('rmat')?.value,rsh:g('rsh')?.value,rhd:g('rhd')?.value,rmc:g('rmc')?.value,reff:g('reff')?.value,rneck:g('rneck')?.value,rw:g('rw')?.value,rmhs:g('rmhs')?.value||'0',rmcmode:g('rmcmode')?.value};try{localStorage.setItem('ce_rs',JSON.stringify(window._rsParams));if(window._mat)localStorage.setItem('ce_mat',window._mat)}catch(e){}}
+function saveCs(){const g=$;window._csParams={cmat:g('cmat')?.value,cdir:g('cdir')?.value,cpw:g('cpw')?.value,ccav:g('ccav')?.value,cwall:g('cwall')?.value,cyr:g('cyr')?.value,cHo:g('cHo')?.value,cph:g('cph')?.value,crh:g('crh')?.value,cpos:g('cpos')?.value,cratio:g('cratio')?.value,cfv:g('cfv')?.value,gc:g('gc')?.value,gt:g('gt')?.value,rc:g('rc')?.value,rt:g('rt')?.value,vr:g('vr')?.value,vrc:g('vrc')?.value,vsw:g('vs')?.value,vst:g('vst')?.value,vsc:g('vsc')?.value,cr_s:g('cr_s')?.value,cr_r:g('cr_r')?.value,cr_g:g('cr_g')?.value};try{localStorage.setItem('ce_cs',JSON.stringify(window._csParams))}catch(e){}}
+
+// ============ DOM/Three ============
+const $=id=>document.getElementById(id);
+const vw3d=$('vw3d');
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x080C18);
+const ca=new THREE.PerspectiveCamera(35,vw3d.clientWidth/vw3d.clientHeight,1,10000);ca.position.set(300,200,400);
+const rn=new THREE.WebGLRenderer({antialias:true});rn.setPixelRatio(Math.min(devicePixelRatio,2));rn.setSize(vw3d.clientWidth,vw3d.clientHeight);
+vw3d.appendChild(rn.domElement);
+const ob=new OrbitControls(ca,rn.domElement);ob.enableDamping=true;ob.target.set(0,0,0);ob.update();
+sc.add(new THREE.AmbientLight(0x8888cc,0.9));sc.add(new THREE.HemisphereLight(0x8888ff,0x666644,0.6));
+const hg=new THREE.Group();const gd=new THREE.GridHelper(600,20,0x1a2a4a,0x1a2a4a);gd.material.transparent=true;gd.material.opacity=0.4;
+hg.add(gd);hg.add(new THREE.AxesHelper(30));sc.add(hg);
+// 坐标轴文字标签（X/Y/Z，供浇注方向选择参考）
+function axisLabel(text,pos,color){const cv=document.createElement('canvas');cv.width=128;cv.height=48;const cx=cv.getContext('2d');cx.fillStyle='rgba(0,0,0,0)';cx.font='bold 34px sans-serif';cx.fillStyle=color;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(text,64,24);const tx=new THREE.CanvasTexture(cv);const sm=new THREE.SpriteMaterial({map:tx,depthTest:false});const sp=new THREE.Sprite(sm);sp.scale.set(24,9,1);sp.position.copy(pos);hg.add(sp)}
+axisLabel('+X',new THREE.Vector3(38,0,0),'#ff4444');
+axisLabel('+Y',new THREE.Vector3(0,38,0),'#44ff44');
+axisLabel('+Z',new THREE.Vector3(0,0,38),'#4488ff');
+
+// ============ 状态 ============
+let mesh=null,els=null,pcs=[],geo=null,bvh=null,fn=null,md=null,res=null,az=false,mVol=0,mArea=0,selHS=-1,ttTimer;
+function tt(m,d=3000){const e=$('tt');e.textContent=m;e.style.display='block';clearTimeout(ttTimer);ttTimer=setTimeout(()=>e.style.display='none',d)}
+function setSt(c){$('stD').style.background=c}
+
+// ============ 体积/表面积 ============
+function meshVol(g){const idx=g.index,pa=g.attributes.position;let v=0;const va=new THREE.Vector3(),vb=new THREE.Vector3(),vc=new THREE.Vector3();for(let i=0;i<idx.count;i+=3){va.fromBufferAttribute(pa,idx.getX(i));vb.fromBufferAttribute(pa,idx.getX(i+1));vc.fromBufferAttribute(pa,idx.getX(i+2));v+=va.x*(vb.y*vc.z-vb.z*vc.y)-va.y*(vb.x*vc.z-vb.z*vc.x)+va.z*(vb.x*vc.y-vb.y*vc.x);}return Math.abs(v)/6;}
+function meshArea(g){const idx=g.index,pa=g.attributes.position;let a=0;const va=new THREE.Vector3(),vb=new THREE.Vector3(),vc=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3(),vn=new THREE.Vector3();for(let i=0;i<idx.count;i+=3){va.fromBufferAttribute(pa,idx.getX(i));vb.fromBufferAttribute(pa,idx.getX(i+1));vc.fromBufferAttribute(pa,idx.getX(i+2));e1.subVectors(vb,va);e2.subVectors(vc,va);vn.crossVectors(e1,e2);a+=vn.length();}return a/2;}
+
+// ============ 壁厚统计（直方图峰值=主体壁厚） ============
+// 全体素平均会被加强筋/薄壁区拉低，主体壁厚取分布峰值更接近真实"产品壁厚"
+function wallStats(df,gs,vs,refMax){
+  let mx=0;for(let i=0;i<df.length;i++)if(df[i]>mx)mx=df[i];
+  if(mx<=0)return null;
+  mx=refMax&&refMax>0?refMax:mx+vs*0.5; // 有亚体素精化值直接用（更准）；否则保留原补偿
+  const nb=Math.max(12,Math.min(50,Math.round(mx/(vs*0.8))));
+  const hist=new Int32Array(nb);
+  let sum=0,cnt=0;
+  for(let i=0;i<df.length;i++){
+    const d=df[i];if(d<=0.001)continue;
+    hist[Math.min(nb-1,Math.floor(d/mx*nb))]++;sum+=d;cnt++;
+  }
+  // 峰值桶（±1 加权，更稳）
+  let mb=0;for(let b=1;b<nb;b++)if(hist[b]>hist[mb])mb=b;
+  let sw=0,sd=0;for(let b=Math.max(0,mb-1);b<=Math.min(nb-1,mb+1);b++){sw+=hist[b];sd+=(b+0.5)*mx/nb*hist[b]}
+  const peakD=sw>0?sd/sw:mx;
+  // 中位数
+  let half=cnt/2,acc=0,medD=mx;
+  for(let b=0;b<nb;b++){acc+=hist[b];if(acc>=half){medD=(b+0.5)*mx/nb;break}}
+  // 主导峰判据：最大桶占比>35% 且 明显超过次大桶(×1.8) 且 在主体位置(距离>0.35×max)
+  // 否则视为均匀壁厚/厚块 → 主体=最大壁厚(2×maxD)，对均匀板/圆筒正好等于真实壁厚
+  let m2=-1;for(let b=0;b<nb;b++){if(b===mb)continue;if(m2<0||hist[b]>hist[m2])m2=b}
+  const sh1=hist[mb]/cnt, sh2=m2>=0?hist[m2]/cnt:0;
+  const hasMainPeak=(sh1>0.35)&&(sh1>sh2*1.8)&&(peakD>mx*0.35);
+  const modeD=hasMainPeak?peakD:mx;
+  return {mode:modeD*2,avg:cnt>0?sum/cnt*2:0,med:medD*2,max:mx*2};
+}
+
+// ============ 模型信息更新 ============
+function updateModelInfo(){
+  if(!md){$('mInfo').innerHTML='<div style="text-align:center;color:var(--tm);padding:12px;font-size:.72rem">导入 STL 自动计算</div>';return}
+  let html='<div class="rw"><span class="l">📄 '+md.name+'</span></div><div class="rw"><span class="l">🔺 '+md.tri+' 三角面</span></div><div class="rw"><span class="l">📏 '+md.size.x.toFixed(0)+' × '+md.size.y.toFixed(0)+' × '+md.size.z.toFixed(0)+' mm</span></div><div class="rw"><span class="l">📦 体积</span><span class="r">'+(mVol/1000).toFixed(1)+' cm³</span></div><div class="rw"><span class="l">📐 表面积</span><span class="r">'+(mArea/100).toFixed(1)+' cm²</span></div>';
+  if(res?.wall){html+='<div class="rw"><span class="l">📏 壁厚(主体)</span><span class="r">'+res.wall.mode.toFixed(1)+' mm</span></div><div class="rw"><span class="l">📏 壁厚(平均)</span><span class="r">'+res.wall.avg.toFixed(1)+' mm</span></div><div class="rw"><span class="l">📏 壁厚(最大)</span><span class="r">'+res.wall.max.toFixed(1)+' mm</span></div><div style="font-size:.55rem;color:var(--tm);padding:2px 5px 0">主体=壁厚分布峰值 · 平均=全体素均值 · 壁厚=到表面距离×2</div>';}
+  else if(res?.maxWall){html+='<div class="rw"><span class="l">📏 壁厚(最大)</span><span class="r">'+res.maxWall.toFixed(1)+' mm</span></div><div class="rw"><span class="l">📏 壁厚(平均)</span><span class="r">'+res.avgWall.toFixed(1)+' mm</span></div><div style="font-size:.55rem;color:var(--tm);padding:2px 5px 0">壁厚=到最近表面距离×2</div>';}
+  $('mInfo').innerHTML=html;
+}
+
+// ============ 场景 ============
+function rm(o){if(o){sc.remove(o);o.geometry?.dispose();o.material?.dispose()}}
+function clrOb(){pcs.forEach(p=>rm(p));pcs=[];rm(mesh);rm(els);mesh=null;els=null;geo=null;bvh=null;fn=null;md=null;res=null;mVol=0;mArea=0;selHS=-1;$('hsCd').style.display='none';$('tgB').classList.remove('act');setSt('#64748B');}
+function clr(){clrOb();$('ol').classList.remove('hidden');$('mInfo').innerHTML='<div style="text-align:center;color:var(--tm);padding:12px;font-size:.72rem">导入 STL 自动计算</div>';$('fi').value='';upRiser();upCast()}
+
+// ============ STL ============
+$('fi').addEventListener('change',e=>{if(e.target.files[0])load(e.target.files[0])});
+vw3d.addEventListener('dragover',e=>e.preventDefault());
+vw3d.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files[0])load(e.dataTransfer.files[0])});
+async function load(f){
+  if(!f.name.match(/\.stl$/i)){tt('请选择 .stl 文件');return}
+  try{
+    const buf=await f.arrayBuffer();const g=new STLLoader().parse(buf);
+    g.computeBoundingBox();const bb=g.boundingBox;
+    const sz=new THREE.Vector3();bb.getSize(sz);const c=new THREE.Vector3();bb.getCenter(c);
+    const pa=g.attributes.position;
+    for(let i=0;i<pa.count;i++){pa.array[i*3]-=c.x;pa.array[i*3+1]-=c.y;pa.array[i*3+2]-=c.z}
+    pa.needsUpdate=true;
+    if(!g.index){const n=pa.count/3,idx=new Uint32Array(n*3);for(let i=0;i<n;i++){idx[i*3]=i*3;idx[i*3+1]=i*3+1;idx[i*3+2]=i*3+2};g.setIndex(new THREE.BufferAttribute(idx,1))}
+    clrOb();mVol=meshVol(g);mArea=meshArea(g);geo=g;
+    bvh=new MeshBVH(geo);fn=comFN(geo);
+    const mat=new THREE.MeshPhysicalMaterial({color:0xE8E8E8,metalness:0,roughness:0.9,side:THREE.DoubleSide});
+    mesh=new THREE.Mesh(geo,mat);sc.add(mesh);
+    const ed=new THREE.EdgesGeometry(geo);els=new THREE.LineSegments(ed,new THREE.LineBasicMaterial({color:0x60A5FA,transparent:true,opacity:0.25}));els.visible=false;sc.add(els);
+    const d=Math.max(sz.x,sz.y,sz.z)*1.8;ca.position.set(d*0.6,d*0.4,d*0.8);ob.target.set(0,0,0);ob.update();
+    const tc=pa.count/3;md={name:f.name,tri:tc,size:sz,bbox:geo.boundingBox,vol:mVol,area:mArea};
+    $('ol').classList.add('hidden');
+    updateModelInfo();
+    setSt('#34D399');tt('✅ 已导入',1500);
+    upRiser();upCast();
+  }catch(e){tt('加载失败: '+e.message);console.error(e)}
+}
+
+// ============ 面法线 ============
+function comFN(g){const idx=g.index.array,pa=g.attributes.position,n=idx.length/3;const o=new Float32Array(n*3),v1=new THREE.Vector3(),v2=new THREE.Vector3(),v3=new THREE.Vector3(),vn=new THREE.Vector3();for(let i=0;i<n;i++){v1.fromBufferAttribute(pa,idx[i*3]);v2.fromBufferAttribute(pa,idx[i*3+1]);v3.fromBufferAttribute(pa,idx[i*3+2]);THREE.Triangle.getNormal(v1,v2,v3,vn);o[i*3]=vn.x;o[i*3+1]=vn.y;o[i*3+2]=vn.z}return o;}
+
+// ============ 3D平滑 ============
+function sm3(f,gs){const o=new Float32Array(f.length);for(let x=0;x<gs;x++)for(let y=0;y<gs;y++)for(let z=0;z<gs;z++){const i=(x*gs+y)*gs+z;if(f[i]<=0.001){o[i]=0;continue}let s=0,c=0;const x0=Math.max(0,x-1),x1=Math.min(gs-1,x+1),y0=Math.max(0,y-1),y1=Math.min(gs-1,y+1),z0=Math.max(0,z-1),z1=Math.min(gs-1,z+1);for(let nx=x0;nx<=x1;nx++)for(let ny=y0;ny<=y1;ny++)for(let nz=z0;nz<=z1;nz++){const ni=(nx*gs+ny)*gs+nz;if(f[ni]>0.001){s+=f[ni];c++}}o[i]=c>0?s/c:0;}return o;}
+
+// ============ BFS ============
+function grow(f,gs,start,thr,mask){const nb=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];const q=new Int32Array(f.length);let h=0,t=0;q[t++]=start;mask[start]=1;while(h<t){const cur=q[h++],cx=cur%gs,cy=Math.floor(cur/gs)%gs,cz=Math.floor(cur/(gs*gs));for(let d=0;d<6;d++){const nx=cx+nb[d][0],ny=cy+nb[d][1],nz=cz+nb[d][2];if(nx<0||nx>=gs||ny<0||ny>=gs||nz<0||nz>=gs)continue;const ni=(nx*gs+ny)*gs+nz;if(!mask[ni]&&f[ni]>=thr){mask[ni]=1;q[t++]=ni}}}}
+
+// ============ 亚体素精化（消除体素中心偏置） ============
+function refineMax(bvh,cx,cy,cz,vs){
+  let best=0,ht={};const pt=new THREE.Vector3();const N=5;
+  // 在峰值体素及其26邻居内做细分采样（含体素边界），最大距离点常落在边界上，故可精确命中
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){
+    const x0=cx+dx*vs,y0=cy+dy*vs,z0=cz+dz*vs;
+    for(let a=0;a<N;a++)for(let b=0;b<N;b++)for(let c=0;c<N;c++){
+      pt.set(x0-vs/2+a*vs/(N-1),y0-vs/2+b*vs/(N-1),z0-vs/2+c*vs/(N-1));
+      bvh.closestPointToPoint(pt,ht);if(ht.distance>best)best=ht.distance;
+    }
+  }
+  return best;
+}
+
+// ============ 核心分析 ============
+async function runA(){
+  if(!md||az)return;if(!bvh){tt('请先导入 STL');return}
+  az=true;setSt('#3B82F6');$('pr').classList.add('act');$('goB').disabled=true;$('anB').disabled=true;selHS=-1;
+  try{
+    const gsSel=parseInt($('resS').value)||48,sz=md.size,mdim=Math.max(sz.x,sz.y,sz.z),mindim=Math.min(sz.x,sz.y,sz.z);
+    let gs=gsSel;
+    // 薄壁方向体素层数不足(最小边<6层)时自动提高分辨率，避免 Mc/壁厚整体偏低
+    if(mindim>0&&mindim*gs/mdim<6){const gs2=Math.min(96,Math.ceil(6*mdim/mindim));if(gs2>gs){gs=gs2;$('resD').textContent=gs+'³(自动)';tt('已自动提高分辨率至 '+gs+'³（薄壁方向层数不足）',2500)}}
+    const vs=mdim/gs,he=vs*gs/2,tot=gs*gs*gs;
+    const df=new Float32Array(tot),pt=new THREE.Vector3(),ht={};
+    let ic=0,maxD=0,sumD=0;
+    const ray=new THREE.Ray(),dA=new THREE.Vector3(1,0.131,0.273).normalize(),dB=new THREE.Vector3(0.273,1,0.131).normalize(),dC=new THREE.Vector3(0.131,0.273,1).normalize();
+    for(let i=0;i<tot;i++){
+      const ix=i%gs,iy=Math.floor(i/gs)%gs,iz=Math.floor(i/(gs*gs));
+      pt.set(-he+(ix+0.5)*vs,-he+(iy+0.5)*vs,-he+(iz+0.5)*vs);
+      // 三射线多数投票判内外（2方向一致即定，不一致取第3方向）
+      ray.origin.copy(pt);ray.direction.copy(dA);let o1=((bvh.raycast(ray,THREE.DoubleSide,0.001,Infinity).length)%2)===1;
+      ray.direction.copy(dB);let o2=((bvh.raycast(ray,THREE.DoubleSide,0.001,Infinity).length)%2)===1;
+      let inSide;
+      if(o1===o2){inSide=o1}
+      else{ray.direction.copy(dC);let o3=((bvh.raycast(ray,THREE.DoubleSide,0.001,Infinity).length)%2)===1;inSide=(o1?1:0)+(o2?1:0)+(o3?1:0)>=2}
+      if(inSide){bvh.closestPointToPoint(pt,ht);const d=ht.distance;if(d>0.001){const toBox=Math.min(he-Math.abs(pt.x),he-Math.abs(pt.y),he-Math.abs(pt.z));if(d<=toBox+0.5*vs){df[i]=d;ic++;sumD+=d;if(d>maxD)maxD=d}}}
+      if(i%Math.max(1,Math.floor(tot/50))===0){$('prT').textContent='分析 '+Math.round(i/tot*100)+'%';$('prF').style.width=Math.round(i/tot*100)+'%';await new Promise(r=>setTimeout(r,0))}
+    }
+    if(ic===0&&fn){
+      $('prT').textContent='备选...';await new Promise(r=>setTimeout(r,0));
+      for(let i=0;i<tot;i++){const ix=i%gs,iy=Math.floor(i/gs)%gs,iz=Math.floor(i/(gs*gs));pt.set(-he+(ix+0.5)*vs,-he+(iy+0.5)*vs,-he+(iz+0.5)*vs);const hit=bvh.closestPointToPoint(pt,ht);if(hit&&hit.distance>0.001){const fi=hit.faceIndex;const dot=(pt.x-hit.point.x)*fn[fi*3]+(pt.y-hit.point.y)*fn[fi*3+1]+(pt.z-hit.point.z)*fn[fi*3+2];if(dot<0){const toBox=Math.min(he-Math.abs(pt.x),he-Math.abs(pt.y),he-Math.abs(pt.z));if(hit.distance<=toBox+0.5*vs){df[i]=hit.distance;ic++;sumD+=hit.distance;if(hit.distance>maxD)maxD=hit.distance}}}if(i%Math.max(1,Math.floor(tot/50))===0)await new Promise(r=>setTimeout(r,0))}
+      if(ic===0){for(let i=0;i<tot;i++){const ix=i%gs,iy=Math.floor(i/gs)%gs,iz=Math.floor(i/(gs*gs));pt.set(-he+(ix+0.5)*vs,-he+(iy+0.5)*vs,-he+(iz+0.5)*vs);const hit=bvh.closestPointToPoint(pt,ht);if(hit&&hit.distance>0.001){const fi=hit.faceIndex;const dot=(pt.x-hit.point.x)*fn[fi*3]+(pt.y-hit.point.y)*fn[fi*3+1]+(pt.z-hit.point.z)*fn[fi*3+2];if(dot<=0.001){const toBox=Math.min(he-Math.abs(pt.x),he-Math.abs(pt.y),he-Math.abs(pt.z));if(hit.distance<=toBox+0.5*vs){df[i]=hit.distance;ic++;sumD+=hit.distance;if(hit.distance>maxD)maxD=hit.distance}}}}}
+      if(ic>0)tt('⚠️ 备选算法',3000);
+    }
+    if(ic===0){tt('未找到内部体素',3000);$('pr').classList.remove('act');$('goB').disabled=false;$('anB').disabled=false;az=false;setSt('#34D399');return}
+    $('prT').textContent='平滑...';await new Promise(r=>setTimeout(r,0));
+    const sf=sm3(df,gs);
+    $('prT').textContent='热节...';await new Promise(r=>setTimeout(r,0));
+    // 亚体素精化最大距离（消除体素中心偏置，圆筒/平板/立方体都更准）
+    let argi=-1;for(let i=0;i<tot;i++){if(df[i]>0.001&&(argi<0||df[i]>df[argi]))argi=i}
+    let maxDr=maxD;
+    if(argi>=0){const agx=argi%gs,agy=Math.floor(argi/gs)%gs,agz=Math.floor(argi/(gs*gs));maxDr=refineMax(bvh,-he+(agx+0.5)*vs,-he+(agy+0.5)*vs,-he+(agz+0.5)*vs,vs);}
+    const rf=(cx,cy,cz)=>refineMax(bvh,cx,cy,cz,vs);
+    const hs=mergeHS(findHS(sf,df,gs,vs,he,maxDr,rf),vs);
+    showHS(df,sf,gs,vs,he,hs);uiHS(hs);
+    const avgD=sumD/ic;
+    const mc=hs.length?hs[0].mc:maxDr; // 默认热节的精化Mc（与热节列表一致）
+    res={ic,maxD:mc,hs,avgD,maxWall:mc*2,avgWall:avgD*2,mc,dCircle:mc*2,wall:wallStats(df,gs,vs,mc)};
+    updateModelInfo();
+    tt('✅ Mc='+mc.toFixed(2)+'mm · 热节圆d='+(mc*2).toFixed(1)+'mm',3000);
+  }catch(e){tt('分析失败: '+e.message);console.error(e)}
+  finally{az=false;setSt('#34D399');$('pr').classList.remove('act');$('goB').disabled=false;$('anB').disabled=false;if(res?.hs?.length){upRiser();upCast()}}
+}
+
+// ============ 热节检测（多热节：迭代生长+抹除，最多5个） ============
+// f=平滑距离场（找位置），df=原始距离场（取峰值，mc 更准），mc 补偿 vs/2 消除体素中心偏置
+function findHS(f,df,gs,vs,he,maxD,refine){
+  if(maxD<=0)return[];
+  const used=new Uint8Array(f.length);
+  const r=[];
+  const peak0=maxD;
+  for(let it=0;it<5;it++){
+    // 找未使用区域的全局最大
+    let gIdx=-1,gVal=0;
+    for(let i=0;i<f.length;i++){if(!used[i]&&f[i]>gVal){gVal=f[i];gIdx=i}}
+    if(gIdx<0||gVal<peak0*0.5)break; // 峰值低于首热节一半则停止
+    // 区域生长（阈值放宽：≥峰值40%且≥全局25%，让热节成片显示而非一点）
+    const m1=new Uint8Array(f.length);
+    grow(f,gs,gIdx,Math.max(gVal*0.4,maxD*0.25),m1);
+    for(let i=0;i<f.length;i++)if(m1[i])used[i]=1;
+    // 质心（按距离加权）
+    let sx=0,sy=0,sz=0,sw=0,c1=0;
+    for(let i=0;i<f.length;i++)if(m1[i]){c1++;const x=i%gs,y=Math.floor(i/gs)%gs,z=Math.floor(i/(gs*gs));const w=f[i];sx+=x*w;sy+=y*w;sz+=z*w;sw+=w}
+    const gx=gIdx%gs,gy=Math.floor(gIdx/gs)%gs,gz=Math.floor(gIdx/(gs*gs));
+    const cx=-he+(gx+0.5)*vs,cy=-he+(gy+0.5)*vs,cz=-he+(gz+0.5)*vs;
+    let mc=refine?refine(cx,cy,cz):(df[gIdx]>0.001?df[gIdx]+vs*0.5:gVal+vs*0.5); // 亚体素精化优先（更准），回退原补偿
+    const vol=c1*vs*vs*vs/1000; // 区域体积 cm³（补缩范围参考）
+    if(c1>=4){r.push({worldX:-he+(sx/sw+0.5)*vs,worldY:-he+(sy/sw+0.5)*vs,worldZ:-he+(sz/sw+0.5)*vs,mc,vc:c1,vol,idx:it,rm:[...m1]});}
+    else{r.push({worldX:cx,worldY:cy,worldZ:cz,mc,vc:1,vol,idx:it,rm:[...m1]});}
+  }
+  return r;
+}
+// ============ 相邻热节合并（防止同一厚区被拆成多个相连的球） ============
+// 质心距离 < 1.1×较大热节半径 的两个热节视为同一厚区，合并为一个（取较大 Mc，区域体积相加）
+function mergeHS(hs,vs){
+  if(hs.length<=1)return hs;
+  const out=[];
+  for(const h of hs){
+    let t=null;
+    for(const m of out){
+      const dx=m.worldX-h.worldX,dy=m.worldY-h.worldY,dz=m.worldZ-h.worldZ;
+      if(Math.sqrt(dx*dx+dy*dy+dz*dz)<Math.max(m.mc,h.mc)*1.1){t=m;break}
+    }
+    if(t){const w=t.vc+h.vc||1;t.worldX=(t.worldX*t.vc+h.worldX*h.vc)/w;t.worldY=(t.worldY*t.vc+h.worldY*h.vc)/w;t.worldZ=(t.worldZ*t.vc+h.worldZ*h.vc)/w;t.vc+=h.vc;t.vol=t.vc*vs*vs*vs/1000;t.mc=Math.max(t.mc,h.mc);}
+    else out.push({...h});
+  }
+  return out;
+}
+// ============ 显示热节 ============
+// 用「半透明发光球 + 外光晕」表示热节（质心 + 区域范围半径）
+// 比体素点云规整：始终在模型内质心，不会散布到产品外；客户一眼看清热节位置与大小
+function showHS(df,sf,gs,vs,he,hs){
+  pcs.forEach(p=>rm(p));pcs=[];
+  if(!hs.length)return;
+  const PAL=[0xff4444,0x3fd96b,0x4d99ff,0xffc83d,0xd06bff];
+  const rMax=he*0.98;
+  for(let hi=0;hi<hs.length;hi++){
+    const h=hs[hi],col=PAL[hi%PAL.length];
+    const r=Math.min(rMax,Math.max(0.8*vs,h.mc*0.9)); // 球半径≈热节圆半径(Mc)，稳定直观：Mc大=热节大
+    const s=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.38,depthTest:false}));
+    s.position.set(h.worldX,h.worldY,h.worldZ);sc.add(s);pcs.push(s);
+    const s2=new THREE.Mesh(new THREE.SphereGeometry(r*1.7,24,18),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.10,depthTest:false,side:THREE.DoubleSide}));
+    s2.position.set(h.worldX,h.worldY,h.worldZ);sc.add(s2);pcs.push(s2);
+  }
+  if(pcs.length)$('tgB').classList.add('act');
+}
+// ============ 热节列表 ============
+function uiHS(hs){const el=$('hsL');if(!hs.length){$('hsCd').style.display='none';return}$('hsCd').style.display='block';
+  const HC=['#ff4444','#3fd96b','#4d99ff','#ffc83d','#d06bff'];
+  el.innerHTML=hs.map((h,i)=>'<div class="hs-it" data-idx="'+i+'" onclick="window.sHS('+i+')" title="Mc='+h.mc.toFixed(2)+'mm · 区域≈'+(h.vol||0).toFixed(1)+'cm³ · 位置('+h.worldX.toFixed(0)+','+h.worldY.toFixed(0)+','+h.worldZ.toFixed(0)+')"><span class="hs-d" style="background:'+HC[i%HC.length]+'"></span>热节#'+(i+1)+'<span style="color:var(--s);font-weight:600;margin-left:6px">Mc='+h.mc.toFixed(2)+'</span><span class="hs-xy" style="margin-left:auto;color:var(--tm);font-size:.58rem">≈'+(h.vol||0).toFixed(1)+'cm³</span></div>').join('');}
+window.sHS=function(i){const hs=res?.hs;if(!hs||i<0||i>=hs.length)return;selHS=i;document.querySelectorAll('.hs-it').forEach((e,j)=>e.classList.toggle('act',j===i));ob.target.set(hs[i].worldX,hs[i].worldY,hs[i].worldZ);ob.update()};
+
+// ============ 冒口设计（移植 riser_design.html） ============
+function upRiser(){
+  const el=$('rsC');
+  const P=window._rsParams||{};
+  const hasHS=!!(res?.hs?.length);
+  const mk=P.rmat||MATLINK[window._mat]||'球铁';
+  const sk=P.rsh||'cyl';
+  const hd=P.rhd||'1.0';
+  const mcAuto=hasHS?res.mc.toFixed(2):'';
+  const vaAuto=mVol>0&&mArea>0?(mVol/mArea).toFixed(2):'';
+  const wkgAuto=hasHS&&mVol>0?(mVol/1000000*(MATS[mk]?.rho||7.0)).toFixed(2):'';
+  const effDef=Math.round((SHAPES[sk]?.eff||0.14)*100);
+  const neckDef=MATS[mk]?.neckK||1.0;
+  const opt=(v,sel,lab)=>'<option value="'+v+'"'+(String(v)===String(sel)?' selected':'')+'>'+(lab||v)+'</option>';
+  // 自动数据（仅分析后有）
+  let auto='';
+  if(hasHS){
+    const ratio=mVol>0&&mArea>0?(res.mc/(mVol/mArea)).toFixed(1):'0';
+    const blockNote=parseFloat(ratio)>1.8?'（内切圆法对此立体偏大，建议用整体V/A）':'';
+    auto='<div class="sect">自动数据</div><div class="cd" style="margin-bottom:6px">'
+      +'<div class="rw"><span class="l">热节圆直径 d <span class="ab">auto</span></span><span class="r">'+res.dCircle.toFixed(1)+' mm</span></div>'
+      +'<div class="rw"><span class="l">① 内切圆法 Mc <span class="ab">auto</span></span><span class="r">'+mcAuto+' mm</span></div>'
+      +'<div class="rw"><span class="l">② 整体V/A <span class="ab">auto</span></span><span class="r">'+vaAuto+' mm</span></div>'
+      +'<div class="rw"><span class="l">比值 ①/②</span><span class="r">'+ratio+'×</span></div>'
+      +'<div class="rw" title="产品有几个热节，就有几处需要补缩。下方热节选择可为每个热节单独出冒口"><span class="l">热节数量 <span class="ab">auto</span></span><span class="r">'+res.hs.length+' 个</span></div>'
+      +'<div style="font-size:.55rem;color:var(--tm);margin-top:3px">板状用①；立体厚块用②'+blockNote+'</div></div>';
+  } else {
+    auto='<div style="font-size:.6rem;color:var(--tm);padding:6px 4px;line-height:1.6">未导入 STL / 未分析：自动数据不可用。<br>仍可手动输入 Mc 与铸件重量，直接设计冒口。</div>';
+  }
+  el.innerHTML=auto
+    +'<div class="sect">冒口参数</div>'
+    +'<div class="cd" style="margin-bottom:6px">'
+    +(hasHS?'<div class="f"><div class="fl">🎯 热节选择 <span style="color:var(--tm);font-weight:400" title="产品有多个热节时，可为每个热节单独出冒口。选哪个热节，Mc 就按哪个算">？</span></div><div class="fr"><select id="rmhs">'+res.hs.map((h,i)=>'<option value="'+i+'"'+(i===parseInt(P.rmhs||'0')?' selected':'')+'>热节#'+(i+1)+' · Mc='+h.mc.toFixed(1)+'</option>').join('')+'</select></div></div>':'')
+    +'<div class="f"><div class="fl">🔩 材质</div><div class="fr"><select id="rmat" title="冒口材质：决定收缩率与冒口颈系数，与浇注设计页联动">'+['灰铁','球铁','铸钢','铝合金','铜合金'].map(v=>opt(v,mk)).join('')+'</select></div></div>'
+    +'<div class="f"><div class="fl">Mc 取值 <span style="color:var(--tm);font-weight:400" title="①内切圆法：以热节圆半径计，适合板类；②整体V/A：铸件体积÷表面积，适合厚块类">①内切圆 / ②整体V/A</span></div><div class="fr"><select id="rmcmode" title="板状用①内切圆法；立体厚块用②整体V/A">'+(hasHS?'<option value="circle">① 内切圆法</option><option value="va">② 整体V/A</option>':'')+'<option value="manual"'+(P.rmcmode==='manual'||!hasHS?' selected':'')+'>手动输入</option></select></div></div>'
+    +'<div class="f"><div class="fl">📊 模数 Mc</div><div class="fr"><input type="number" id="rmc" value="'+(P.rmc??mcAuto)+'" step="0.1" title="热节模数：板类≈壁厚/2，厚块≈体积/表面积。有分析时自动填"><span class="fu">mm</span></div></div>'
+    +'<div class="f"><div class="fl">⚖️ 铸件重量'+(hasHS?' <span class="ab">auto</span>':'')+'</div><div class="fr"><input type="number" id="rw" value="'+(P.rw??wkgAuto)+'" step="0.1" title="铸件重量（或该热节区的补缩重量），用于体积补缩校验"><span class="fu">Kg</span></div></div>'
+    +'<div class="fg">'
+    +'<div class="f"><div class="fl">冒口形状</div><div class="fr"><select id="rsh" title="冒口几何形状。圆柱最简单常用；球顶圆柱补缩效率最高(25%)；球形体积效率高但造型复杂">'+['cyl','sphere_head','sphere','square'].map(v=>opt(v,sk,{cyl:'圆柱',sphere_head:'球顶圆柱',sphere:'球形',square:'正方柱'}[v])).join('')+'</select></div></div>'
+    +'<div class="f"><div class="fl">H/D</div><div class="fr"><select id="rhd" title="冒口高径比。砂型冒口一般1.0~1.5，保温冒口可0.8">'+['0.8','1.0','1.2','1.5'].map(v=>opt(v,hd)).join('')+'</select></div></div>'
+    +'</div>'
+    +'<div class="fg">'
+    +'<div class="f"><div class="fl">补缩效率 <span style="color:var(--tm);font-weight:400" title="冒口可补缩的金属占比（源自《铸造手册》）：明顶圆柱14%、暗侧圆柱20%、球顶柱暗冒口25%、发热保温35%">？</span></div><div class="fr"><input type="number" id="reff" value="'+(P.reff??effDef)+'" min="1" max="80" step="0.5" title="补缩效率%，随形状自动给默认值，各厂工艺不同可自行修改"><span class="fu">%</span></div></div>'
+    +'<div class="f"><div class="fl">冒口颈系数 <span style="color:var(--tm);font-weight:400" title="冒口颈模数=Mc×系数：灰铁0.75、球铁1.0、铸钢1.1">？</span></div><div class="fr"><input type="number" id="rneck" value="'+(P.rneck??neckDef)+'" step="0.05" title="M颈=Mc×系数，按材质给默认值，可改"><span class="fu">×Mc</span></div></div>'
+    +'</div>'
+    +'<div class="sect">计算结果 <span style="color:var(--tm);font-weight:400;font-size:.6rem">实时自动</span></div>'
+    +'<div id="rR"><div style="color:var(--tm);font-size:.68rem;padding:6px">自动生成 · 修改参数即更新</div></div>'
+    +'<button class="btn" id="rptRB" style="margin-top:8px">📄 生成计算报告</button>';
+  // 绑定：参数保持 + 实时计算 + 材质联动
+  document.querySelectorAll('#p-rs input,#p-rs select').forEach(e=>e.addEventListener('change',()=>{saveRs();calcR()}));
+  document.getElementById('rptRB').addEventListener('click',genRiserReport);
+  document.getElementById('rmat').addEventListener('change',()=>{const m=$('rmat').value;window._mat=MATLINK[m]||'球铁';const rn=$('rneck');if(rn)rn.value=MATS[m]?.neckK||1;const rw=$('rw');if(rw&&mVol>0)rw.value=(mVol/1000000*(MATS[m]?.rho||7)).toFixed(2);saveRs();calcR()});
+  document.getElementById('rsh').addEventListener('change',()=>{const re=$('reff');if(re&&SHAPES[$('rsh').value])re.value=Math.round(SHAPES[$('rsh').value].eff*100);saveRs();calcR()});
+  if(hasHS)document.getElementById('rmhs').addEventListener('change',()=>{const i=parseInt($('rmhs').value)||0;const h=res.hs[i];if(h){$('rmc').value=h.mc.toFixed(2);$('rmcmode').value='manual'}saveRs();calcR()});
+  document.getElementById('rmcmode').addEventListener('change',()=>{const mode=$('rmcmode').value;if(mode==='circle'&&res)$('rmc').value=res.mc.toFixed(2);else if(mode==='va'&&mVol>0&&mArea>0)$('rmc').value=(mVol/mArea).toFixed(2);saveRs();calcR()});
+  calcR();
+}
+function calcR(){
+  const el=$('rR');if(!el)return;
+  const mc=parseFloat(document.getElementById('rmc')?.value);if(!mc||mc<=0){el.innerHTML='<div style="font-size:.65rem;color:var(--tm);padding:4px">请输入有效 Mc</div>';return}
+  const mk=document.getElementById('rmat')?.value||'球铁';const mat=MATS[mk];
+  const sk=document.getElementById('rsh')?.value||'cyl';const sd=SHAPES[sk];
+  const hd=parseFloat(document.getElementById('rhd')?.value)||1.0;
+  const eff=(parseFloat(document.getElementById('reff')?.value)||14)/100; // 补缩效率，用户可改
+  const cw=parseFloat(document.getElementById('rw')?.value)||0;
+  let f=1.10,D=0,H=0,MrA=0,Vr=0,effV=0,MrN=0,ff=1.10,mrOk=false;
+  for(let it=0;it<50;it++){
+    MrN=mc*f;D=sd.DM(MrN,hd);H=Math.round(D*hd);D=Math.round(D);
+    if(sk==='sphere_head'){const r=D/2;if(H<r)H=Math.round(r)}if(sk==='sphere')H=D;
+    MrA=sd.M(D,H);Vr=sd.V(D,H);effV=Vr*eff;ff=f;
+    const modOk=MrA>=MrN*0.99;mrOk=modOk;let volOk=true;
+    if(cw>0){const Vc=cw*1000000/mat.rho;volOk=effV>=Vc*mat.shrink}
+    if(modOk&&volOk)break;f+=0.05;
+  }
+  const neckK=parseFloat(document.getElementById('rneck')?.value)||mat.neckK; // 冒口颈系数，用户可改
+  const mN=mc*neckK,dN=Math.round(mN*4);
+  let html='<div class="res"><h4>✅ 推荐冒口（'+sd.name+'）</h4>'
+    +'<div class="rrw"><span class="l">冒口尺寸</span><span class="r" style="font-weight:600">'+(sk==='sphere'?'球⌀':'⌀')+D+' × H'+H+'</span></div>'
+    +'<div class="rrw"><span class="l">模数放大 f</span><span class="r">'+ff.toFixed(2)+'</span></div>'
+    +'<div class="rrw"><span class="l">Mr 需求</span><span class="r">'+MrN.toFixed(2)+' mm</span></div>'
+    +'<div class="rrw"><span class="l">Mr 实际</span><span class="r '+(mrOk?'ok':'bad')+'">'+MrA.toFixed(2)+' mm '+(mrOk?'✅':'❌')+'</span></div>'
+    +'<div class="rrw"><span class="l">冒口体积</span><span class="r">'+(Vr/1000).toFixed(1)+' cm³</span></div>';
+  if(cw>0){const Vc=cw*1000000/mat.rho,nv=Vc*mat.shrink,ok=effV>=nv;html+='<div class="rrw"><span class="l">补缩判定</span><span class="r '+(ok?'ok':'bad')+'">'+(ok?'✅':'❌')+' 有效'+(effV/1000).toFixed(1)+' vs 需'+(nv/1000).toFixed(1)+' cm³</span></div>'}
+  html+='</div>';
+  // 冒口颈（参照原工具：圆形/方形/颈长/颈径占比）
+  html+='<div class="res"><h4>🔗 冒口颈</h4>'
+    +'<div class="rrw"><span class="l">冒口颈模数 M颈</span><span class="r">'+mN.toFixed(2)+' mm（=Mc×'+neckK+'，'+mk+'系数）</span></div>'
+    +'<div class="rrw"><span class="l">圆形冒口颈 ⌀</span><span class="r" style="font-weight:600">⌀'+dN+' mm</span></div>'
+    +'<div class="rrw"><span class="l">方形冒口颈 a×a</span><span class="r">'+dN+'×'+dN+' mm</span></div>'
+    +'<div class="rrw"><span class="l">颈长建议</span><span class="r">'+Math.round(dN*0.5)+'~'+Math.round(dN)+' mm</span></div>'
+    +'<div class="rrw"><span class="l">颈径占冒口直径</span><span class="r">'+(D>0?Math.round(dN/D*100):0)+'%</span></div>'
+    +'<div class="ref">颈径按标准公式 d=4×M颈（圆柱颈 M=d/4）计算，偏保守安全；空间不足可适当缩小</div>'
+    +'</div>';
+  // 补缩分配：整件补缩需求 vs 单冒口有效补缩 → 建议冒口数（大热节/大件拆多个冒口）
+  if(cw>0&&effV>0){
+    const Vc=cw*1000000/mat.rho,needV=Vc*mat.shrink,nR=Math.max(1,Math.ceil(needV/effV));
+    html+='<div class="res"><h4>🎯 补缩分配</h4>'
+      +'<div class="rrw"><span class="l">补缩需求（铸件×收缩率）</span><span class="r">'+(needV/1000).toFixed(1)+' cm³</span></div>'
+      +'<div class="rrw"><span class="l">单冒口有效补缩</span><span class="r">'+(effV/1000).toFixed(1)+' cm³</span></div>'
+      +'<div class="rrw"><span class="l">建议冒口数量</span><span class="r" style="font-weight:600">'+(nR>1?nR+' 个':'1 个')+'</span></div>'
+      +'</div>';
+    if(nR>1)html+='<div class="ref">补缩需求超过单冒口能力，建议 '+nR+' 个冒口均分补缩范围：大热节拆 2~3 个均布，多热节各配一个。可把铸件重量改成"该热节区重量"细化。</div>';
+  }
+  html+='<div class="ref">效率'+(eff*100).toFixed(0)+'% · 体积校验已按'+mk+'收缩率'+(mat.shrink*100).toFixed(1)+'% · Mr实际≥Mr需求×99%即合格（取整容差）</div>';
+  el.innerHTML=html;
+  // 存报告数据（手动无分析也可出报告）+ 更新浇注页冒口高度
+  {
+    const hsIdx=parseInt(document.getElementById('rmhs')?.value)||0;
+    const Vc=cw>0?cw*1000000/mat.rho:0,needV=Vc*mat.shrink,nR=effV>0?Math.max(1,Math.ceil(needV/effV)):1;
+    window._riserData={partName:md?.name,mk,mat,mc,sk,sd,hd,eff,neckK,cw,D,H,ff,MrN,MrA,Vr,effV,mN,dN,Vc,needV,nR,hsIdx};
+  }
+  if(res){res.riserH=D;upCast();}
+}
+
+// ============ 浇注系统设计（移植 casting_design_web.html） ============
+function upCast(){
+  const el=$('csC');
+  const P=window._csParams||{};
+  const hasMD=!!md;
+  const wallMode=res?.wall?.mode?res.wall.mode.toFixed(1):(res?.avgWall?res.avgWall.toFixed(1):'');
+  const wallAvg=res?.wall?.avg?res.wall.avg.toFixed(1):(res?.avgWall?res.avgWall.toFixed(1):'');
+  const wallMax=res?.maxWall?res.maxWall.toFixed(1):'';
+  const wtDef=mVol>0?(mVol/1000000*CMATS['球铁(QT)'].rho).toFixed(2):'';
+  const rhDef=res?.riserH?res.riserH:'';
+  // 产品高度按浇注方向轴取（默认Z，客户可切方向）。注意 size 是小写 x/y/z，方向值是大写 X/Y/Z
+  const axisMap={X:'x',Y:'y',Z:'z',Xneg:'x',Yneg:'y',Zneg:'z'};
+  const curAxis=P.cdir||window._castAxis||'Z';
+  const phAx=axisMap[curAxis]||'z';
+  const phDef=hasMD&&md.size[phAx]?md.size[phAx].toFixed(0):(hasMD?Math.max(md.size.x,md.size.y,md.size.z).toFixed(0):'');
+  const cmat=P.cmat||CMATLINKREV[window._mat]||'球铁(QT)';
+  const opt=(v,sel,lab)=>'<option value="'+v+'"'+(String(v)===String(sel)?' selected':'')+'>'+(lab||v)+'</option>';
+  let auto='';
+  if(hasMD){
+    auto='<div class="sect">自动数据</div><div class="cd" style="margin-bottom:6px">'
+      +'<div class="rw"><span class="l">单件毛重 <span class="ab">auto</span></span><span class="r">'+wtDef+' Kg</span></div>'
+      +'<div class="rw"><span class="l">壁厚(主体) <span class="ab">auto</span></span><span class="r">'+wallMode+' mm</span></div>'
+      +'<div class="rw"><span class="l">壁厚(平均) <span class="ab">auto</span></span><span class="r">'+wallAvg+' mm</span></div>'
+      +'<div class="rw"><span class="l">壁厚(最大) <span class="ab">auto</span></span><span class="r">'+wallMax+' mm</span></div>'
+      +'<div class="rw"><span class="l">冒口高度 <span class="ab">auto</span></span><span class="r">'+rhDef+' mm</span></div>'
+      +'</div>';
+  } else {
+    auto='<div style="font-size:.6rem;color:var(--tm);padding:6px 4px;line-height:1.6">未导入 STL：自动数据不可用。<br>仍可手动填写毛重/壁厚/件高/冒口高，直接设计浇注系统。</div>';
+  }
+  el.innerHTML=auto
+    +'<div class="sect">浇注参数</div>'
+    +'<div class="cd" style="margin-bottom:6px">'
+    +'<div class="f"><div class="fl">🔩 材质</div><div class="fr"><select id="cmat" title="浇注材质：决定密度与浇注时间系数，与冒口设计页联动">'+['灰铁(HT)','球铁(QT)','铸钢(ZG)','铝合金(Al)','铜合金(Cu)'].map(v=>opt(v,cmat)).join('')+'</select></div></div>'
+    +'<div class="f"><div class="fl">浇注方向（高度轴） <span style="color:var(--tm);font-weight:400" title="铸件在砂型中立起浇注的方向，决定产品高度ph取哪根轴的长度。参考3D视图右下角的坐标轴">？</span></div><div class="fr"><select id="cdir" title="铸件立起浇注的方向，决定产品高度ph取值。可参考3D视图右下角坐标轴">'+['Z','X','Y','Zneg','Xneg','Yneg'].map(v=>opt(v,curAxis,{Z:'Z 轴 ↑',X:'X 轴 →',Y:'Y 轴 ↖',Zneg:'-Z 轴 ↓',Xneg:'-X 轴 ←',Yneg:'-Y 轴 ↙'}[v])).join('')+'</select></div></div>'
+    +'<div class="fg">'
+    +'<div class="f"><div class="fl">单件毛重'+(hasMD?' <span class="ab">auto</span>':'')+'</div><div class="fr"><input type="number" id="cpw" value="'+(P.cpw??wtDef)+'" step="0.1" title="单件铸件重量"><span class="fu">Kg</span></div></div>'
+    +'<div class="f"><div class="fl">一模件数 <span style="color:var(--tm);font-weight:400" title="一个砂箱内同时浇注的铸件数">？</span></div><div class="fr"><input type="number" id="ccav" value="'+(P.ccav??'2')+'" title="一个砂箱内同时浇注的铸件数"><span class="fu">件</span></div></div>'
+    +'</div>'
+    +'<div class="fg">'
+    +'<div class="f"><div class="fl">壁厚(主体)'+(hasMD?' <span class="ab">auto</span>':'')+'</div><div class="fr"><input type="number" id="cwall" value="'+(P.cwall??wallMode)+'" step="0.5" title="主体壁厚，用于浇注时间计算。自动取壁厚分布峰值，可改"><span class="fu">mm</span></div></div>'
+    +'<div class="f"><div class="fl">出品率 <span style="color:var(--tm);font-weight:400" title="铸件净重占浇注重量（含冒口浇道）的百分比，浇注重量G=毛重×件数÷出品率">？</span></div><div class="fr"><input type="number" id="cyr" value="'+(P.cyr??'65')+'" title="铸件净重占浇注重量的百分比。灰铁65~85%，球铁55~75%，越大越省铁水"><span class="fu">%</span></div></div>'
+    +'</div>'
+    +'<div class="f"><div class="fl">浇注方向</div><div class="fr"><select id="cpos">'+['顶注','中注','底注'].map(v=>opt(v,P.cpos||'顶注')).join('')+'</select></div></div>'
+    +'<div class="f"><div class="fl">流速系数 fv <span style="color:var(--tm);font-weight:400" title="浇注系统流量系数：顶注0.8、中注0.6、底注0.45。工艺成熟/加瓷管可适当提高">？</span></div><div class="fr"><input type="number" id="cfv" value="'+(P.cfv??'0.8')+'" step="0.05" title="流量系数：顶注0.8/中注0.6/底注0.45，随浇注方向自动填，可改"><span class="fu">—</span></div></div>'
+    +'<div class="fg">'
+    +'<div class="f"><div class="fl">Ho（上箱面至内浇道） <span style="color:var(--tm);font-weight:400" title="内浇道到砂箱上平面的距离，决定平均静压头Hp。一般取上箱高度，顶注180~250、中注150~200、底注可较大">？</span></div><div class="fr"><input type="number" id="cHo" value="'+(P.cHo??'180')+'" title="内浇道到砂箱上平面距离(mm)。不确定时按上箱面高度填，一般120~300"><span class="fu">mm</span></div></div>'
+    +'<div class="f"><div class="fl">件高ph'+(hasMD?' <span class="ab">auto</span>':'')+'</div><div class="fr"><input type="number" id="cph" value="'+(P.cph??phDef)+'" title="产品在浇注方向上的高度，按所选浇注方向轴自动取"><span class="fu">mm</span></div></div>'
+    +'</div>'
+    +'<div class="fg">'
+    +'<div class="f"><div class="fl">冒口高rh'+(hasMD?' <span class="ab">auto</span>':'')+'</div><div class="fr"><input type="number" id="crh" value="'+(P.crh??rhDef)+'" title="冒口总高度，来自冒口设计页的计算结果，可手动改"><span class="fu">mm</span></div></div>'
+    +'<div class="f"><div class="fl">浇注比例 <span style="color:var(--tm);font-weight:400" title="S直:S横:S内 截面比。封闭式阻流在内浇口，开放式阻流在直浇道">S直:S横:S内</span></div><div class="fr"><select id="cratio">'+['封闭式 常用型','封闭式 保守型(灰铁)','封闭式 大件型','开放式 标准型','开放式 宽大型','开放式 铝合金属','自定义'].map(v=>opt(v,P.cratio||'封闭式 保守型(灰铁)')).join('')+'</select></div></div>'
+    +'<div style="font-size:.56rem;color:var(--s);margin:-2px 0 6px 5px" id="ratioDesc"></div>'
+    +'<div class="fg" id="cratioCustom" style="display:none">'
+    +'<div class="f"><div class="fl">S直</div><div class="fr"><input type="number" id="cr_s" value="'+(P.cr_s??'1')+'" step="0.1" min="0.1"><span class="fu">—</span></div></div>'
+    +'<div class="f"><div class="fl">S横</div><div class="fr"><input type="number" id="cr_r" value="'+(P.cr_r??'2')+'" step="0.1" min="0.1"><span class="fu">—</span></div></div>'
+    +'<div class="f"><div class="fl">S内</div><div class="fr"><input type="number" id="cr_g" value="'+(P.cr_g??'0.85')+'" step="0.1" min="0.1"><span class="fu">—</span></div></div>'
+    +'</div>'
+    +'</div>'
+    +'<div class="sect">组元参数（可调）</div>'
+    +'<div class="cd" style="margin-bottom:6px">'
+    +'<div class="ct">内浇道（方形 · 个数×厚度→自动算长度）</div>'
+    +'<div class="fg">'
+    +'<div class="f"><div class="fl">个数</div><div class="fr"><input type="number" id="gc" value="'+(P.gc??'2')+'" min="1" step="1"><span class="fu">个</span></div></div>'
+    +'<div class="f"><div class="fl">厚度</div><div class="fr"><input type="number" id="gt" value="'+(P.gt??'15')+'" min="0" step="0.5"><span class="fu">mm</span></div></div>'
+    +'</div>'
+    +'<div class="ct" style="margin-top:8px">横浇道（长方形 · 条数×厚度）</div>'
+    +'<div class="fg">'
+    +'<div class="f"><div class="fl">条数</div><div class="fr"><input type="number" id="rc" value="'+(P.rc??'2')+'" min="1" step="1"><span class="fu">条</span></div></div>'
+    +'<div class="f"><div class="fl">厚度</div><div class="fr"><input type="number" id="rt" value="'+(P.rt??'25')+'" min="0" step="0.5"><span class="fu">mm</span></div></div>'
+    +'</div>'
+    +'<div class="ct" style="margin-top:8px">排气孔（圆孔+方片）</div>'
+    +'<div class="fg">'
+    +'<div class="f"><div class="fl">圆孔直径</div><div class="fr"><input type="number" id="vr" value="'+(P.vr??'15')+'" min="0" step="0.5"><span class="fu">mm</span></div></div>'
+    +'<div class="f"><div class="fl">圆孔数量</div><div class="fr"><input type="number" id="vrc" value="'+(P.vrc??'4')+'" min="0" step="1"><span class="fu">个</span></div></div>'
+    +'</div>'
+    +'<div class="fg">'
+    +'<div class="f"><div class="fl">方片宽度</div><div class="fr"><input type="number" id="vs" value="'+(P.vsw??'75')+'" min="0" step="1"><span class="fu">mm</span></div></div>'
+    +'<div class="f"><div class="fl">方片厚度</div><div class="fr"><input type="number" id="vst" value="'+(P.vst??'8')+'" min="0" step="0.5"><span class="fu">mm</span></div></div>'
+    +'</div>'
+    +'<div class="f"><div class="fl">方片数量</div><div class="fr"><input type="number" id="vsc" value="'+(P.vsc??'4')+'" min="0" step="1"><span class="fu">个</span></div></div>'
+    +'</div>'
+    +'<div class="sect">计算结果 <span style="color:var(--tm);font-weight:400;font-size:.6rem">实时自动</span></div>'
+    +'<div id="cR"><div style="color:var(--tm);font-size:.68rem;padding:6px">自动生成 · 修改参数即更新</div></div>'
+    +'<button class="btn" id="rptCB" style="margin-top:8px">📄 生成计算报告</button>';
+  // 绑定：参数保持 + 实时计算 + 材质联动
+  document.querySelectorAll('#p-cs input,#p-cs select').forEach(e=>e.addEventListener('change',()=>{saveCs();calcC()}));
+  document.getElementById('rptCB').addEventListener('click',genCastReport);
+  document.getElementById('cmat').addEventListener('change',()=>{const m=$('cmat').value;window._mat=CMATLINK[m]||'球铁';const cm=CMATS[m];if(cm){const cy=$('cyr');if(cy)cy.value=cm.ysug}saveCs();calcC()});
+  // 浇注方向 → 自动填流速系数 fv；比例选自定义 → 显示 S直/S横/S内 输入
+  document.getElementById('cpos').addEventListener('change',()=>{const p=$('cpos').value;const fvv={顶注:0.8,中注:0.6,底注:0.45}[p];if(fvv)$('cfv').value=fvv;saveCs();calcC()});
+  document.getElementById('cratio').addEventListener('change',()=>{$('cratioCustom').style.display=$('cratio').value==='自定义'?'grid':'none';saveCs();calcC()});
+  // 浇注方向轴切换 → 自动更新产品高度 ph
+  document.getElementById('cdir').addEventListener('change',()=>{window._castAxis=$('cdir').value;const a=axisMap[$('cdir').value]||'z';if(md&&md.size[a])$('cph').value=md.size[a].toFixed(0);saveCs();calcC()});
+  if(P.cratio==='自定义')$('cratioCustom').style.display='grid';
+  calcC();
+}
+function calcC(){
+  const el=$('cR');if(!el)return;
+  try{
+    const mat=$('cmat').value,md=CMATS[mat]||CMATS['灰铁(HT)'];
+    const rho=md.rho,fc=md.fc;
+    const pw=parseFloat($('cpw').value)||0,cav=parseInt($('ccav').value)||1;
+    const yv=(parseFloat($('cyr').value)||75)/100;
+    const wall=parseFloat($('cwall').value)||0;
+    const Ho=parseFloat($('cHo').value)||0,ph=parseFloat($('cph').value)||0,rh=parseFloat($('crh').value)||0;
+    const pos=$('cpos').value;
+    // 浇注比例：预设 或 自定义（S直:S横:S内）
+    const ratioKey=$('cratio').value;
+    const rd=ratioKey==='自定义'?{type:'自定义',r:[parseFloat($('cr_s')?.value)||1,parseFloat($('cr_r')?.value)||1,parseFloat($('cr_g')?.value)||1]}:GR[ratioKey]||GR['封闭式 保守型(灰铁)'];
+    const s_r=rd.r[0],r_r=rd.r[1],g_r=rd.r[2];
+    // 比例描述（下拉下方实时显示当前选择的比例值）
+    const rdDesc=$('ratioDesc');
+    if(rdDesc)rdDesc.innerHTML=(ratioKey==='自定义'?'自定义：S直:S横:S内 = '+s_r+' : '+r_r+' : '+g_r:(rd.type||'')+'式 '+(rd.note||'')+'（阻流'+(rd.type==='封闭'?'内浇口':'直浇道')+'）：S直:S横:S内 = 1 : '+r_r+' : '+g_r);
+    const G=yv>0?pw*cav/yv:0;
+    const Cmm=ph+rh;
+    const Hb=calcHb(G);
+    let Pv=0;if(pos==='顶注')Pv=0;else if(pos==='中注')Pv=Cmm/2;else Pv=Cmm;
+    const Hp=calcHp(pos,Ho,Hb,Pv,Cmm,rh);
+    const fv=parseFloat($('cfv')?.value)||({顶注:0.8,中注:0.6,底注:0.45}[pos]||0.8); // 流速系数，用户可改
+    const t=calcT(G,wall,fc);
+    const A=calcA(G,rho,t,fv,Hp);
+    const min_r=Math.min(s_r,r_r,g_r);
+    const A_sp=A*(s_r/min_r),A_run=A*(r_r/min_r),A_gt=A*(g_r/min_r);
+    const cp=min_r===g_r?'内浇口':min_r===s_r?'直浇道':'横浇道';
+    // 内浇道（用户可调：个数×厚度→自动算长度，取5的倍数）
+    const gc=parseInt($('gc')?.value)||2,gt=parseFloat($('gt')?.value)||15;
+    let L_g=0,Fg=0;if(gc>0&&gt>0){L_g=Math.max(5,Math.round(A_gt/(gc*gt)/5)*5);Fg=gt*L_g*gc}
+    // 横浇道（用户可调：条数×厚度）
+    const rc=parseInt($('rc')?.value)||2,rt=parseFloat($('rt')?.value)||25;
+    let L_r=0,Fr=0;if(rc>0&&rt>0){L_r=Math.max(10,Math.round(A_run/(rc*rt)/5)*5);Fr=rt*L_r*rc}
+    // 直浇道（自动，1根圆形）
+    const Dsp=Math.max(5,Math.round(Math.sqrt(4*A_sp/Math.PI)));const Fs=Math.PI*Dsp*Dsp/4;
+    // 实际比例（以直浇道=1）
+    let rrv=0,rgv=0;if(Fs>0&&Fr>0){rrv=Fr/Fs;rgv=Fg/Fs}
+    // 流速
+    const v=Fg>0?calcV(G,rho,t,Fg):0;const vOk=v<=1.8;
+    // 排气（用户可调：圆孔+方片）
+    const vrd=parseFloat($('vr')?.value)||0,vrc=parseInt($('vrc')?.value)||0;
+    const vsw=parseFloat($('vs')?.value)||0,vst=parseFloat($('vst')?.value)||0,vsc=parseInt($('vsc')?.value)||0;
+    const vt=Math.PI*vrd*vrd/4*vrc+vsw*vst*vsc;
+    const vrRatio=Fs>0?vt/Fs:0;const vrOk=vrRatio>=1.5;
+    const ya=G>0?pw*cav/G*100:0;
+    const sugs=[];
+    if(!vOk)sugs.push('❌ 流速'+v.toFixed(2)+' >1.8 m/s，需增大内浇道或加瓷管');
+    if(!vrOk)sugs.push('❌ 排气'+vrRatio.toFixed(1)+' <1.5倍，需增加排气面积');
+    if(Fg<A_gt*0.7)sugs.push('⚠️ 内浇道偏小（参考 '+A_gt.toFixed(0)+' mm²）');
+    if(Fg>A_gt*1.3)sugs.push('⚠️ 内浇道偏大（可适当减小）');
+    if(Fr<A_run*0.8)sugs.push('⚠️ 横浇道不足（需 '+A_run.toFixed(0)+' mm²）');
+    if(sugs.length===0)sugs.push('✅ 参数合理，无需优化');
+    const allOk=vOk&&vrOk;
+    let html='<div class="res"><h4>浇注系统计算</h4>'
+      +'<div class="rrw"><span class="l">浇注重量 G</span><span class="r">'+G.toFixed(1)+' Kg</span></div>'
+      +'<div class="rrw"><span class="l">浇注时间 t</span><span class="r">'+t.toFixed(1)+' s</span></div>'
+      +'<div class="rrw"><span class="l">平均静压头 Hp</span><span class="r">'+Hp.toFixed(1)+' mm</span></div>'
+      +'<div class="rrw"><span class="l">阻流截面 A</span><span class="r" style="font-weight:600">'+A.toFixed(1)+' mm²</span></div>'
+      +'<div class="rrw"><span class="l">瓶颈位置</span><span class="r">'+cp+'</span></div>'
+      +'</div>'
+      +'<div class="res" style="background:rgba(52,211,153,0.06)"><h4>组元尺寸</h4>'
+      +'<div class="rrw"><span class="l">直浇道</span><span class="r" style="font-weight:600">⌀'+Dsp+' mm</span></div>'
+      +'<div class="rrw"><span class="l">横浇道</span><span class="r">'+rt+'×'+L_r+' mm ×'+rc+'条 = '+Fr.toFixed(0)+'mm²</span></div>'
+      +'<div class="rrw"><span class="l">内浇道</span><span class="r">'+gt+'×'+L_g+' mm ×'+gc+'个 = '+Fg.toFixed(0)+'mm²</span></div>'
+      +'<div class="rrw"><span class="l">实际比例 S直:S横:S内</span><span class="r">1 : '+rrv.toFixed(2)+' : '+rgv.toFixed(2)+'</span></div>'
+      +'<div class="rrw"><span class="l">参考比例</span><span class="r">1 : '+r_r.toFixed(2)+' : '+g_r.toFixed(2)+'</span></div>'
+      +'<div class="rrw"><span class="l">排气面积</span><span class="r">'+(vt).toFixed(0)+' mm²</span></div>'
+      +'</div>'
+      +'<div class="res"><h4>校核</h4>'
+      +'<div class="rrw" title="内浇口实际流速 = 浇注重量/(时间×密度×内浇口面积)，标准要求≤1.8m/s 防冲砂卷气"><span class="l">内浇口流速</span><span class="r '+(vOk?'ok':'bad')+'">'+v.toFixed(2)+' m/s '+(vOk?'✅':'❌')+' (≤1.8)</span></div>'
+      +'<div class="rrw" title="排气总面积÷直浇道面积，≥1.5倍保证型腔排气通畅"><span class="l">排气面积比</span><span class="r '+(vrOk?'ok':'bad')+'">'+(vrRatio).toFixed(1)+'x '+(vrOk?'✅':'❌')+' (≥1.5)</span></div>'
+      +'<div class="rrw"><span class="l">实际出品率</span><span class="r">'+ya.toFixed(1)+'%</span></div>'
+      +'</div>'
+      +'<div class="ref">'+sugs.join('<br>')+'<br>排气组成：⌀'+vrd+'×'+vrc+'孔 + '+vsw+'×'+vst+'×'+vsc+'方片'+(vt>0?' = '+(vt).toFixed(0)+'mm²':'')+'<br>平均静压头 Hp='+Hp.toFixed(0)+'mm（由 Ho、水口盆Hb与'+pos+'方向共同决定，决定充型速度）</div>';
+    window._castData={mat,rho,fc,pw,cav,yv:Math.round(yv*100),wall,Ho,ph,rh,pos,ratioKey:$('cratio').value,r_r,g_r,G,Cmm,Hb,Hp,fv,t,A,A_sp,A_run,A_gt,cp,gc,gt,L_g,Fg,rc,rt,L_r,Fr,Dsp,Fs,rrv,rgv,v,vOk,vrRatio,vrOk,ya,sugs,vt,vrd,vrc,vsw,vst,vsc};
+    el.innerHTML=html;
+  }catch(e){el.innerHTML='<div style="color:var(--d);font-size:.7rem">计算错误:'+e.message+'</div>';console.error(e)}
+}
+// 浇注系统公式（与原工具一致）
+function calcT(G,w,f){return f*(Math.sqrt(G)+Math.pow(w*G/5,1/3))*2/3}
+function calcHb(G){if(G<10)return 150;if(G<50)return 200;if(G<200)return 250;if(G<1000)return 300;if(G<3000)return 500;if(G<8000)return 750;return 1100}
+function calcHp(pos,Ho,Hb,P,C,rh){const d=2*C;if(pos==='顶注')return Ho+Hb/2-(d>0?rh*rh/d:0);if(pos==='中注'){const q=P+C-rh;return Ho+Hb/2-(d>0&&q>0?q*q/d:0)}return Ho+Hb/2-Ho/2}
+function calcA(G,rho,t,fv,Hp){if(t<=0||Hp<=0)return 0;return 71.47*G/(rho*t*fv*Math.sqrt(Hp))*100}
+function calcV(G,rho,t,F){if(t>0&&F>0)return 10*G/(t*rho*F/100);return 0}
+
+// ============ 报告导出 ============
+function rptCard(title,rows){let h='<h3>'+title+'</h3><table><tr><th>参数</th><th>值</th></tr>';rows.forEach(r=>{h+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'});return h+'</table>'}
+// 分析总览卡片（壁厚/热节），冒口与浇注报告共用；未分析时返回空
+function analysisCard(){
+  if(!res||!res.wall)return '';
+  return rptCard('📏 分析总览',[['壁厚(主体)',res.wall.mode.toFixed(1)+' mm'],['壁厚(平均)',res.wall.avg.toFixed(1)+' mm'],['壁厚(最大)',res.wall.max.toFixed(1)+' mm'],['热节数',(res.hs?.length||0)+' 个'],['热节 Mc',res.mc.toFixed(2)+' mm']]);
+}
+window.showMd=(h,t)=>{const b=$('mdBody');b.innerHTML=h;const ti=$('mdTitle');if(ti)ti.textContent=t||'📄 计算报告';$('mdBox').classList.add('act')};
+window.closeMd=()=>$('mdBox').classList.remove('act');
+window.copyMd=()=>{navigator.clipboard.writeText($('mdBody').innerText).then(()=>tt('已复制到剪贴板')).catch(()=>tt('复制失败'))};
+window.printMd=()=>{const c=$('mdBody').innerHTML;const w=window.open('','_blank');if(!w){tt('请允许弹出窗口');return}w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>铸造工艺计算报告</title><style>body{font-family:"Microsoft YaHei",sans-serif;max-width:780px;margin:20px auto;padding:20px;color:#222;line-height:1.6}h2{color:#2563EB;border-bottom:2px solid #2563EB;padding-bottom:6px}h3{color:#1E40AF;background:#EFF6FF;padding:6px 10px;font-size:14px;margin:16px 0 6px;border-radius:5px;border-left:3px solid #2563EB}table{width:100%;border-collapse:collapse;margin:4px 0 10px}th,td{border:1px solid #cbd5e1;padding:5px 10px;text-align:left;font-size:13px}th{background:#f1f5f9;font-weight:600}.rc-t{color:#2563EB;font-size:20px;font-weight:700;text-align:center}.rc-d{text-align:center;color:#64748b;font-size:12px;margin-bottom:8px}.rc-s{font-size:12px;color:#334155;background:#eff6ff;padding:8px 10px;border-radius:5px;margin-top:6px}.rp{text-align:center;color:#94a3b8;font-size:12px;margin-top:18px}</style></head><body>'+c+'</body></html>');w.document.close();setTimeout(()=>w.print(),400)};
+function genRiserReport(){
+  const d=window._riserData;if(!d)return;
+  const now=new Date().toLocaleString('zh-CN',{hour12:false});
+  const cwHtml=d.cw>0?rptCard('💧 体积校验',[['铸件重量',d.cw+' Kg'],['铸件体积（补缩区）',(d.Vc/1000).toFixed(0)+' cm³'],['收缩率',(d.mat.shrink*100).toFixed(1)+'%（'+d.mk+'）'],['所需补缩量',(d.needV/1000).toFixed(1)+' cm³'],['有效补缩量',(d.effV/1000).toFixed(1)+' cm³'],['补缩判定',(d.effV>=d.needV?'✅ 充足':'❌ 不足')],['建议冒口数',(d.nR>1?d.nR+' 个':'1 个')]]):'';
+  const html='<div class="rc-t">🏗️ 冒口设计计算报告</div><div class="rc-d">生成时间 '+now+' · CastEyes 铸造工艺设计</div>'
+    +analysisCard()
+    +rptCard('📋 输入参数',[['铸件',d.partName||'—'],['热节','热节#'+(d.hsIdx+1)+' · Mc='+d.mc.toFixed(2)+' mm'],['材质',d.mk+'（收缩率'+(d.mat.shrink*100).toFixed(1)+'%）'],['冒口形状',d.sd.name],['H/D',d.hd.toFixed(1)],['补缩效率',(d.eff*100).toFixed(1)+'%'],['冒口颈系数',d.neckK.toFixed(2)],['铸件重量',d.cw+' Kg']])
+    +rptCard('📐 推荐冒口',[['冒口规格',(d.sk==='sphere'?'球⌀':'⌀')+d.D+' × H'+d.H],['模数放大 f',d.ff.toFixed(2)],['所需模数 Mr',d.MrN.toFixed(2)+' mm'],['实际模数 Mr',d.MrA.toFixed(2)+' mm'+(d.MrA>=d.MrN*0.99?' ✅':'（略低，取整容差内）')],['冒口体积',(d.Vr/1000).toFixed(1)+' cm³']])
+    +rptCard('🔗 冒口颈',[['冒口颈模数 M颈',d.mN.toFixed(2)+' mm（=Mc×'+d.neckK+'）'],['圆形冒口颈','⌀'+d.dN+' mm'],['方形冒口颈',d.dN+'×'+d.dN+' mm'],['颈长建议',Math.round(d.dN*0.5)+'~'+Math.round(d.dN)+' mm'],['颈径占比',(d.D>0?Math.round(d.dN/d.D*100):0)+'%']])
+    +cwHtml
+    +'<p class="rp">—— CastEyes 铸造工艺设计 · 计算记录 ——</p>';
+  window.showMd(html);
+}
+function genCastReport(){
+  const d=window._castData;if(!d)return;
+  const now=new Date().toLocaleString('zh-CN',{hour12:false});
+  const html='<div class="rc-t">🔧 浇注系统计算报告</div><div class="rc-d">生成时间 '+now+' · CastEyes 铸造工艺设计</div>'
+    +analysisCard()
+    +rptCard('📋 输入参数',[['材质',d.mat+'（密度'+d.rho+'g/cm³，系数f='+d.fc+'）'],['单件毛重',d.pw+' Kg'],['一模件数',d.cav+' 件'],['壁厚',d.wall+' mm'],['出品率',d.yv+'%'],['浇注方向',d.pos],['Ho',d.Ho+' mm'],['件高 ph',d.ph+' mm'],['冒口高 rh',d.rh+' mm'],['浇注比例',d.ratioKey+'（目标1:'+d.r_r+':'+d.g_r+'）'],['流速系数 fv',d.fv]])
+    +rptCard('📊 计算过程',[['浇注重量 G',d.G.toFixed(1)+' Kg'],['水口盆高度 Hb',d.Hb+' mm'],['平均静压头 Hp',d.Hp.toFixed(1)+' mm'],['浇注时间 t',d.t.toFixed(1)+' s'],['阻流截面 A',d.A.toFixed(1)+' mm²'],['瓶颈位置',d.cp]])
+    +rptCard('📐 组元尺寸',[['直浇道','⌀'+d.Dsp+' mm（'+d.Fs.toFixed(0)+'mm²）'],['横浇道',d.rt+'×'+d.L_r+' mm ×'+d.rc+'条（'+d.Fr.toFixed(0)+'mm²）'],['内浇道',d.gt+'×'+d.L_g+' mm ×'+d.gc+'个（'+d.Fg.toFixed(0)+'mm²）'],['实际比例 直:横:内','1:'+d.rrv.toFixed(2)+':'+d.rgv.toFixed(2)+'（目标1:'+d.r_r.toFixed(2)+':'+d.g_r.toFixed(2)+'）'],['排气面积',d.vt.toFixed(0)+' mm²（⌀'+d.vrd+'×'+d.vrc+'孔 + '+d.vsw+'×'+d.vst+'×'+d.vsc+'方片）']])
+    +rptCard('✅ 校核',[['内浇口流速',d.v.toFixed(2)+' m/s '+(d.vOk?'✅ ≤1.8':'❌ >1.8')],['排气面积比',d.vrRatio.toFixed(1)+'x '+(d.vrOk?'✅ ≥1.5':'❌ <1.5')],['实际出品率',d.ya.toFixed(1)+'%']])
+    +'<p class="rc-s">'+d.sugs.join('；')+'</p>'
+    +'<p class="rp">—— CastEyes 铸造工艺设计 · 计算记录 ——</p>';
+  window.showMd(html);
+}
+
+// ============ 方案保存 / 载入（导出整套工艺参数为 .json 文件） ============
+function expP(){
+  // 当前渲染中的页先同步最新输入值（仅同步已渲染页，避免写入 undefined）
+  if($('rmat'))saveRs();
+  if($('cmat'))saveCs();
+  const data={app:'CastEyes',ver:1,ts:Date.now(),mat:window._mat||'',rs:window._rsParams||{},cs:window._csParams||{}};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download=(md?.name?md.name.replace(/\.stl$/i,''):'CastEyes')+'_方案_'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  URL.revokeObjectURL(a.href);
+  tt('✅ 方案已导出');
+}
+function impP(){$('pf').click()}
+function impOn(f){
+  if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const d=JSON.parse(rd.result);
+      if(!d||typeof d!=='object'||typeof d.rs!=='object')throw 0;
+      window._rsParams=d.rs;
+      if(typeof d.cs==='object')window._csParams=d.cs;
+      if(typeof d.mat==='string')window._mat=d.mat;
+      try{localStorage.setItem('ce_rs',JSON.stringify(window._rsParams));localStorage.setItem('ce_cs',JSON.stringify(window._csParams));if(window._mat)localStorage.setItem('ce_mat',window._mat)}catch(e){}
+      upRiser();upCast();
+      tt('✅ 方案已载入');
+    }catch(e){tt('❌ 方案文件无效，未载入')}
+  };
+  rd.readAsText(f);
+  $('pf').value='';
+}
+window.expP=expP;window.impP=impP;
+$('pf').addEventListener('change',e=>{if(e.target.files[0])impOn(e.target.files[0])});
+
+// ============ 内置使用说明（帮助面板） ============
+function openHelp(){
+  const s='<div style="font-size:.6rem;color:var(--tm);margin:-2px 0 8px">计算准确优先 · 3D 可视化辅助 · 详见 TESTING.md</div>';
+  const h='<h3>🚀 快速开始</h3><ol style="padding-left:18px;margin:4px 0;line-height:1.7">'
+    +'<li>双击 <b>serve.cmd</b> 启动（自动打开浏览器；勿直接双击 HTML）</li>'
+    +'<li>点 <b>📂 STL</b> 导入产品模型，或把 .stl 拖进 3D 窗口</li>'
+    +'<li>点 <b>🔥 开始分析</b>，自动算出 Mc / 壁厚 / 热节</li>'
+    +'<li>到 <b>🏗️ 冒口设计</b> / <b>🔧 浇注设计</b> 页，参数自动填好，实时出结果</li></ol>';
+  const t1='<h3>🏗️ 冒口设计参数</h3><table><tr><th>参数</th><th>含义 / 怎么填</th></tr>'
+    +'<tr><td>🎯 热节选择</td><td>产品有多个热节时，可对每个热节单独出冒口；选谁 Mc 按谁算</td></tr>'
+    +'<tr><td>Mc 取值</td><td>板类用①内切圆法（≈壁厚/2）；立体厚块用②整体V/A（体积÷表面积）</td></tr>'
+    +'<tr><td>模数 Mc</td><td>有分析自动填；无 STL 时可手动输入，直接设计冒口</td></tr>'
+    +'<tr><td>冒口形状 / H/D</td><td>圆柱最简单常用；球顶圆柱补缩效率最高(25%)。H/D 砂型取 1.0~1.5</td></tr>'
+    +'<tr><td>补缩效率</td><td>随形状自动给默认值（圆柱14%、球顶柱25%），各厂工艺可改</td></tr>'
+    +'<tr><td>冒口颈系数</td><td>M颈=Mc×系数：灰铁0.75 / 球铁1.0 / 铸钢1.1</td></tr>'
+    +'<tr><td>🎯 补缩分配</td><td>补缩需求超过单冒口能力时，建议拆多个冒口均分补缩范围</td></tr></table>';
+  const t2='<h3>🔧 浇注设计参数</h3><table><tr><th>参数</th><th>含义 / 怎么填</th></tr>'
+    +'<tr><td>Ho</td><td>内浇道到砂箱上平面距离，决定平均静压头。顶注180~250、中注150~200、底注取大值</td></tr>'
+    +'<tr><td>件高 ph</td><td>按所选浇注方向轴自动取，一般不用改</td></tr>'
+    +'<tr><td>一模件数</td><td>一箱同时浇注的件数，按实际填</td></tr>'
+    +'<tr><td>出品率</td><td>灰铁65~85%、球铁55~75%，越大越省铁水</td></tr>'
+    +'<tr><td>浇注比例</td><td>S直:S横:S内 截面比。不懂就用默认"封闭 保守型"</td></tr></table>';
+  const t3='<h3>📏 壁厚 / 热节 怎么看</h3><p style="margin:4px 0;line-height:1.7">'
+    +'· <b>壁厚(主体)</b>=壁厚分布峰值，更接近设计壁厚；<b>(平均)</b>会被加强筋/薄壁拉低。<br>'
+    +'· 热节 Mc=热节圆直径/2（内切圆法），最多找 5 个，不同颜色球显示。<br>'
+    +'· 3D 显示基于体素近似，个别点可能贴边，<b>请以左侧数值为准</b>（Mc/壁厚/坐标）。</p>';
+  const t4='<h3>💾 方案保存 / 载入</h3><p style="margin:4px 0;line-height:1.7">工具栏 <b>💾 存方案</b> 把整套参数（冒口+浇注+材质）导出为 .json 文件；<b>📂 载方案</b> 一键恢复。换产品/换电脑/发给同事都用它。参数也会自动存浏览器（localStorage），关闭重开自动恢复。</p>';
+  const t5='<h3>✅ 准确性验证</h3><p style="margin:4px 0;line-height:1.7">用 <b>test_parts/</b> 下 4 个标准件核对：cube50→Mc 25 / plate20→壁厚20、Mc10 / cylinder100→Mc 25 / tube_wall10→壁厚10。规则件 Mc 误差 ≤1mm。详见 TESTING.md。</p>';
+  const t6='<h3>⚠️ 常见现象</h3><p style="margin:4px 0;line-height:1.7">'
+    +'· 壁厚(主体)与(平均)差很多=产品有大量薄壁筋条，属正常。<br>'
+    +'· 排气比 &lt;1.5：排气孔对直浇道较大的件不足，改大圆孔/方片数量。<br>'
+    +'· 关闭后打不开：双击 serve.cmd 启动服务器（勿直接双击 HTML）。</p>';
+  window.showMd(s+h+t1+t2+t3+t4+t5+t6,'❓ 使用说明');
+}
+window.openHelp=openHelp;
+
+// ============ 标签页 ============
+document.querySelectorAll('.st').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.st').forEach(b=>b.classList.remove('act'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('act'));
+  btn.classList.add('act');
+  const pg=document.getElementById('p-'+btn.dataset.p);
+  if(pg){pg.classList.add('act');if(btn.dataset.p==='rs')upRiser();if(btn.dataset.p==='cs')upCast()}
+}));
+
+// ============ 事件 ============
+// module 作用域的函数不暴露到全局，onclick 需要挂到 window
+window.clr=clr;
+window.openQR=()=>{$('qrBox').classList.add('act')};
+window.closeQR=()=>{$('qrBox').classList.remove('act')};
+window.addEventListener('keydown',e=>{if(e.key==='Escape')window.closeQR&&window.closeQR()});
+$('anB').addEventListener('click',runA);$('goB').addEventListener('click',runA);
+$('resS').addEventListener('input',()=>{$('resD').textContent=parseInt($('resS').value)+'³'});
+$('fitB').addEventListener('click',()=>{if(!md)return;const d=Math.max(md.size.x,md.size.y,md.size.z)*1.8;ca.position.set(d*0.6,d*0.4,d*0.8);ob.target.set(0,0,0);ob.update()});
+$('tgB').addEventListener('click',()=>{if(!pcs.length)return;const v=!pcs[0].visible;pcs.forEach(p=>p.visible=v);$('tgB').classList.toggle('act',v)});
+
+// ============ 渲染 ============
+function anim(){requestAnimationFrame(anim);ob.update();rn.render(sc,ca)}
+anim();
+window.addEventListener('resize',()=>{const vw=document.querySelector('.vw');if(!vw)return;ca.aspect=vw.clientWidth/vw.clientHeight;ca.updateProjectionMatrix();rn.setSize(vw.clientWidth,vw.clientHeight)});
+setSt('#64748B');tt('CastEyes 铸造工艺设计');
+</script>
+</body>
+</html>
