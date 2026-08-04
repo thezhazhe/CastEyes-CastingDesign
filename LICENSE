@@ -1,0 +1,67 @@
+CastEyes 铸造工艺设计工具
+CastEyes Foundry Casting Process Design Tool
+
+Copyright (c) 2026 感谢每一天的生活
+All rights reserved.
+
+========================================================
+【中文】公开源码 + 署名 + 非商用 许可协议
+========================================================
+
+本软件以公开源码的方式发布，允许任何人免费使用、学习、研究、修改。
+使用、复制与分发本软件及基于本软件的修改版本（以下统称"本软件"），
+须同时遵守以下全部条款：
+
+1. 署名（Attribution）
+   任何使用、复制或分发本软件时，必须保留本版权声明、作者署名，
+   以及各源码文件中的版权注释。不得删除、遮挡或修改。
+
+2. 非商用（Non-Commercial）
+   禁止以牟利为目的使用或分发本软件，包括但不限于：
+   - 转售、出租、再授权本软件或其副本；
+   - 将本软件或其修改版本打包进商业产品、商业软件或收费服务；
+   - 基于本软件提供收费的定制开发、托管、部署、培训等商业服务。
+   工厂、企业或个人将本软件用于自身内部的生产与工艺设计，不属于
+   "牟利"行为，允许使用。
+
+3. 免责声明（Disclaimer）
+   本软件按"现状"（AS-IS）提供，作者不对其正确性、适用性或任何
+   使用后果承担任何责任。使用者应自行评估并承担全部风险。
+
+允许的使用：个人与工厂内部的铸造工艺设计、学习交流、学术研究、
+教学演示。
+
+商业授权请联系作者：320451242@QQ.COM
+
+========================================================
+【English】Source-Open License — Attribution + Non-Commercial
+========================================================
+
+This software is published with its source code open. Anyone may
+freely use, study, research, and modify it. Any use, copy, or
+distribution of this software or its derivatives (collectively,
+"the Software") must comply with all of the following terms:
+
+1. Attribution
+   Any use, copy, or distribution of the Software must retain this
+   copyright notice, the author's name, and the copyright headers in
+   the source files. They may not be removed, obscured, or altered.
+
+2. Non-Commercial
+   Any use or distribution of the Software for commercial profit is
+   prohibited, including but not limited to:
+   - reselling, renting, or relicensing the Software or its copies;
+   - bundling the Software or its derivatives into commercial products,
+     commercial software, or paid services;
+   - providing paid customization, hosting, deployment, or training
+     services based on the Software.
+   Use by a factory, company, or individual for their own internal
+   production and process design is NOT considered commercial profit
+   and is permitted.
+
+3. Disclaimer
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+   The author is not liable for its correctness, fitness, or any
+   consequence of its use. Users assume all risk.
+
+For commercial licensing, please contact the author: 320451242@QQ.COM

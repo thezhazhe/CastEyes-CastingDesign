@@ -1,0 +1,28 @@
+{
+  "name": "casteyes-casting-design",
+  "version": "1.0.0",
+  "description": "CastEyes 铸造工艺设计工具：STL 分析（壁厚/热节/体积/表面积）+ 冒口与浇注系统设计。数据不上传，全部本地计算。",
+  "main": "serve_direct.js",
+  "scripts": {
+    "start": "node serve_direct.js",
+    "test": "node test_bvh.mjs",
+    "test:browser": "node browser_test.mjs"
+  },
+  "keywords": [
+    "foundry",
+    "casting",
+    "riser",
+    "casting-design",
+    "STL",
+    "铸造",
+    "冒口",
+    "浇注系统"
+  ],
+  "author": "感谢每一天的生活",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "commonjs",
+  "dependencies": {
+    "three": "^0.160.0",
+    "three-mesh-bvh": "^0.9.13"
+  }
+}
